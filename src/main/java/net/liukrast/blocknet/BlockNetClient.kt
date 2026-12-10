@@ -18,12 +18,14 @@ class BlockNetClient {
 
     private fun useItemOn(event: UseItemOnBlockEvent) {
         val level = event.level
+        if (!level.isClientSide) return
         val player = event.player ?: return
         val pos = event.pos
         val be = level.getBlockEntity(pos)
 
         if (be !is BlockNetConfigurable) return
         if (!player.isHolding(be::allowsConfigMenu)) return
+        if(!be.canOpenScreen(player)) return
 
         val displayName = (be as? Nameable)?.displayName ?: level.getBlockState(pos).block.name
         Minecraft.getInstance().setScreen(BlockNetScreen(displayName, pos, be))

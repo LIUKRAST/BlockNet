@@ -43,6 +43,7 @@ class BlockNet(bus: IEventBus) {
         val be = level.getBlockEntity(pos)
         if(be !is BlockNetConfigurable) return
         if(!player.isHolding(be::allowsConfigMenu)) return
+        if(!be.canOpenScreen(player)) return
         event.cancelWithResult(ItemInteractionResult.CONSUME)
     }
 }

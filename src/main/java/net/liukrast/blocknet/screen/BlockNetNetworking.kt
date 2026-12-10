@@ -4,13 +4,7 @@ import net.liukrast.blocknet.setting.BlockNetConfigurable
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerPlayer
 import net.neoforged.neoforge.server.ServerLifecycleHooks
-import net.swzo.brass.ui.kit.net.BrassActionContext
-import net.swzo.brass.ui.kit.net.BrassActionResult
-import net.swzo.brass.ui.kit.net.BrassActionSet
-import net.swzo.brass.ui.kit.net.BrassActions
-import net.swzo.brass.ui.kit.net.brassAction
-import net.swzo.brass.ui.kit.net.err
-import net.swzo.brass.ui.kit.net.ok
+import net.swzo.brass.ui.kit.net.*
 import java.util.*
 
 data class BlockNetSnapshot(val values: Map<String, Any?>)
@@ -44,7 +38,9 @@ object BlockNetActions : BrassActions {
         minOpLevel = 0
     ) { ctx, pos ->
         withBlockEntity(ctx, pos) {
-            _, be -> ok(BlockNetSnapshot(be.getSettings().mapValues { v -> v.value.get() }))
+            player, be ->
+            if (!be.canOpenScreen(player)) return@withBlockEntity err("block.forbidden")
+            ok(BlockNetSnapshot(be.getSettings().mapValues { (_, s) -> s.networkValue() }))
         }
     }
 
@@ -55,8 +51,9 @@ object BlockNetActions : BrassActions {
     ) {
         ctx, packet ->
         withBlockEntity(ctx, packet.pos) {
-            _, be ->
-            if(!be.setSettings(packet.values)) return@withBlockEntity err("block.not_configurable")
+            player, be ->
+            if(!be.canConfigure(player)) return@withBlockEntity err("block.forbitten")
+            if(!be.setSettings(player, packet.values)) return@withBlockEntity err("block.rejected")
             ok()
         }
     }

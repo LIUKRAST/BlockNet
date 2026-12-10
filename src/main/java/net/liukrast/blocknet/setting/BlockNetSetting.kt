@@ -2,14 +2,16 @@ package net.liukrast.blocknet.setting
 
 import com.mojang.serialization.Codec
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.player.Player
 import net.swzo.brass.ui.kit.layout.BrassForm
 import kotlin.reflect.KClass
 
 abstract class BlockNetSetting<T : Any>(
     val category: String,
     val type: KClass<T>,
-    private val getter: () -> T,
-    private val setter: (T) -> Unit
+    val getter: () -> T,
+    val setter: (T) -> Unit
 ) {
     fun get() : T = getter.invoke()
     fun set(value: T) = setter.invoke(value)
@@ -25,10 +27,15 @@ abstract class BlockNetSetting<T : Any>(
     abstract fun fromNetwork(raw: Any?): T?
     abstract fun toNetwork(value: T): Any?
 
+    open fun canEdit(player: Player): Boolean = true
+    open fun prepareSet(player: Player, raw: Any?): (() -> Unit)? = prepareSet(raw)
+
     fun prepareSet(raw: Any?): (() -> Unit)? {
         val value = fromNetwork(raw) ?: return null
         return { set(value) }
     }
+
+    fun networkValue(): Any? = toNetwork(getter())
 
     class Values(
         private val settings: Map<String, BlockNetSetting<*>>,
