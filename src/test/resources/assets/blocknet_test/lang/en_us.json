@@ -1,0 +1,19 @@
+{
+  "block.blocknet_test.demo": "Demo Door",
+  "block.blocknet_test.stress": "Stress Test",
+  "blocknet.category.blocknet_test.behaviour": "Behaviour",
+  "blocknet.category.blocknet_test.security": "Security",
+  "blocknet.category.blocknet_other.security": "Security",
+  "blocknet.category.blocknet_test.visual": "Visual",
+  "blocknet.category.blocknet_test.no_icon": "A very long tab title",
+  "blocknet.setting.blocknet_test.manual": "Manual",
+  "blocknet.setting.blocknet_test.manual.description": "Players can open it by hand",
+  "blocknet.setting.blocknet_test.redstone": "Redstone",
+  "blocknet.setting.blocknet_test.locked": "Admins only",
+  "blocknet.setting.blocknet_other.alarm": "Alarm",
+  "blocknet.setting.blocknet_test.friends": "Friends",
+  "blocknet.setting.blocknet_test.duration": "Animation Duration",
+  "blocknet.setting.blocknet_test.animation": "Animation",
+  "blocknet.setting.blocknet_test.count": "Count",
+  "blocknet.setting.blocknet_test.primary_color": "Primary Color"
+}

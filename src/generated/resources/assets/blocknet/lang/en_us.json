@@ -1,6 +1,6 @@
 {
-  "blocknet.cannot_open": "Unable to receive data",
-  "blocknet.category.overview": "Overview",
-  "blocknet.configuration": "configuration",
+  "blocknet.denied": "You can't change the settings of this block",
+  "blocknet.no_row": "No editor for %s",
+  "blocknet.overview": "Overview",
   "item.blocknet.wrench": "Wrench"
 }
