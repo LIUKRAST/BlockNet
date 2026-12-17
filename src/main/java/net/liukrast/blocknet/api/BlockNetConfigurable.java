@@ -1,6 +1,8 @@
 package net.liukrast.blocknet.api;
 
 import net.liukrast.blocknet.api.setting.BlockNetSettings;
+import net.liukrast.blocknet.BlockNetConstants;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -14,6 +16,11 @@ public interface BlockNetConfigurable {
      * The distance added to the normal reach of players.
      */
     double EXTRA_REACH = 4;
+
+    /**
+     * The theme used when a block entity doesn't choose one.
+     */
+    ResourceLocation DEFAULT_THEME = BlockNetConstants.id("default");
 
     /**
      * Returns the settings of this block entity.
@@ -60,6 +67,27 @@ public interface BlockNetConfigurable {
      */
     default boolean allowsConfigMenu(ItemStack stack) {
         return stack.is(Tags.Items.TOOLS_WRENCH);
+    }
+
+    /**
+     * Returns the theme of the settings screen, read each frame while it is open. Called only on the client.
+     * Themes are loaded from resource packs: see {@code net.liukrast.blocknet.api.client.BlockNetTheme}.
+     * An unknown theme falls back to {@link #DEFAULT_THEME}.
+     *
+     * @return the id of the theme
+     */
+    default ResourceLocation getTheme() {
+        return DEFAULT_THEME;
+    }
+
+    /**
+     * Checks if the settings screen shows the sidebar with the tabs. Without it, all settings are in one list.
+     * Called only on the client, when the screen is laid out.
+     *
+     * @return {@code true} to show the sidebar
+     */
+    default boolean hasSidebar() {
+        return true;
     }
 
     /**

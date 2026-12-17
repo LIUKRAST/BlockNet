@@ -1,5 +1,6 @@
 package net.liukrast.blocknet.api.client.widget;
 
+import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.liukrast.blocknet.client.BlockNetSprites;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -7,13 +8,18 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 
 /**
  * A button to hold for a moment, for actions that should not happen by mistake.
+ * <p>
+ * While it is held, the sprite {@code hold_progress} of the theme is drawn over the button, as large as the button
+ * and cut from the left as far as the progress. Without that sprite, the {@code hold} color fills the button instead.
  */
 public class HoldButton extends AbstractWidget {
     private static final long HOLD_MILLIS = 1000;
+    private static final String PROGRESS = "hold_progress";
 
     private final Runnable onConfirm;
     private long start = -1;
@@ -77,12 +83,25 @@ public class HoldButton extends AbstractWidget {
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (start >= 0 && !keyboard && !isHovered()) start = -1;
         float progress = progress();
-        BlockNetSprites.draw(graphics, BlockNetSprites.BUTTON.get(active, isHoveredOrFocused()), getX(), getY(), width, height);
-        if (progress > 0) graphics.fill(getX() + 1, getY() + 1, getX() + 1 + Math.round((width - 2) * progress), getBottom() - 1, BlockNetSprites.HOLD);
-        renderScrollingString(graphics, Minecraft.getInstance().font, 4, active ? BlockNetSprites.TEXT : BlockNetSprites.TEXT_DISABLED);
+        String sprite = BlockNetSprites.BUTTON.get(active, isHoveredOrFocused());
+        BlockNetSprites.draw(graphics, sprite, getX(), getY(), width, height);
+        if (progress > 0) renderProgress(graphics, progress);
+        BlockNetSprites.withContentOffset(graphics, sprite, () ->
+                renderScrollingString(graphics, Minecraft.getInstance().font, 4, active ? BlockNetTheme.current().text() : BlockNetTheme.current().textDisabled()));
         if (progress < 1) return;
         start = -1;
         Minecraft.getInstance().tell(onConfirm);
+    }
+
+    private void renderProgress(GuiGraphics graphics, float progress) {
+        ResourceLocation sprite = BlockNetTheme.current().optionalSprite(PROGRESS);
+        if (sprite == null) {
+            graphics.fill(getX() + 1, getY() + 1, getX() + 1 + Math.round((width - 2) * progress), getBottom() - 1, BlockNetTheme.current().hold());
+            return;
+        }
+        graphics.enableScissor(getX(), getY(), getX() + Math.round(width * progress), getBottom());
+        BlockNetSprites.draw(graphics, sprite, getX(), getY(), width, height);
+        graphics.disableScissor();
     }
 
     @Override

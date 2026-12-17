@@ -1,12 +1,18 @@
 package net.liukrast.blocknet.api.client;
 
+import net.liukrast.blocknet.api.client.menu.BlockNetMenu;
 import net.liukrast.blocknet.api.setting.BlockNetSetting;
+import net.liukrast.blocknet.api.setting.LabeledEnum;
 import net.liukrast.blocknet.api.setting.SettingCategory;
 import net.liukrast.blocknet.api.setting.SettingType;
 import net.liukrast.blocknet.client.BlockNetVisuals;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 import org.jetbrains.annotations.ApiStatus;
+
+import java.util.function.Function;
 
 /**
  * Registers rows and tab icons. Fired on the mod bus, only on the client.
@@ -28,7 +34,30 @@ public final class RegisterBlockNetVisualsEvent extends Event implements IModBus
     }
 
     /**
-     * Registers the icon of a tab.
+     * Registers the menu of a block entity type: footer buttons, extra widgets and custom drawing on its settings screen.
+     *
+     * @param type    the block entity type
+     * @param factory creates a menu each time the screen opens, or returns {@code null} for none
+     * @param <T>     the block entity class
+     */
+    public <T extends BlockEntity> void registerMenu(BlockEntityType<T> type, Function<? super T, ? extends BlockNetMenu> factory) {
+        BlockNetVisuals.registerMenu(type, factory);
+    }
+
+    /**
+     * Shows the enum settings of an enum as a row of icons, one for each value, instead of a menu.
+     * The name of each value becomes the tooltip of its icon.
+     *
+     * @param type  the enum
+     * @param icons returns the icon of a value
+     * @param <E>   the enum
+     */
+    public <E extends Enum<E> & LabeledEnum> void registerEnumIcons(Class<E> type, Function<? super E, BlockNetIcon> icons) {
+        BlockNetVisuals.registerEnumIcons(type, icons);
+    }
+
+    /**
+     * Registers the icon of a tab. The icon can draw anything, like a 3D model.
      *
      * @param category the tab
      * @param icon     the icon

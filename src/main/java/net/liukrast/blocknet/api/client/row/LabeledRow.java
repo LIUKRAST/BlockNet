@@ -1,7 +1,7 @@
 package net.liukrast.blocknet.api.client.row;
 
+import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.liukrast.blocknet.api.client.SettingContext;
-import net.liukrast.blocknet.client.BlockNetSprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,7 +56,7 @@ public abstract class LabeledRow<T> extends SettingRow<T> {
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
         graphics.drawString(Minecraft.getInstance().font, label, getX() + PADDING, getY() + (LINE_HEIGHT - 8) / 2,
-                context.editable() ? BlockNetSprites.TEXT : BlockNetSprites.TEXT_DISABLED);
+                context.editable() ? BlockNetTheme.current().text() : BlockNetTheme.current().textDisabled());
     }
 
     private void updateTooltip(boolean shortened) {

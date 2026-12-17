@@ -1,5 +1,6 @@
 package net.liukrast.blocknet.api.client;
 
+import net.liukrast.blocknet.api.setting.SettingType;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,6 +16,15 @@ public interface SettingContext<T> {
      * @return the key
      */
     String key();
+
+    /**
+     * Returns the type of the setting, used to find its sprites.
+     *
+     * @return the type, or {@code null} if unknown
+     */
+    default @Nullable SettingType<?> type() {
+        return null;
+    }
 
     /**
      * Returns the translated title.

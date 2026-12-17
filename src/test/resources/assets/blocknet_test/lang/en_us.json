@@ -15,5 +15,6 @@
   "blocknet.setting.blocknet_test.duration": "Animation Duration",
   "blocknet.setting.blocknet_test.animation": "Animation",
   "blocknet.setting.blocknet_test.count": "Count",
-  "blocknet.setting.blocknet_test.primary_color": "Primary Color"
+  "blocknet.setting.blocknet_test.primary_color": "Primary Color",
+  "block.blocknet_test.gauge": "Gauge Demo"
 }

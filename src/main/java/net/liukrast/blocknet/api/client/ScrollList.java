@@ -1,6 +1,7 @@
 package net.liukrast.blocknet.api.client;
 
 import net.liukrast.blocknet.client.BlockNetSprites;
+import net.liukrast.blocknet.client.BlockNetThemes;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -199,7 +200,8 @@ public class ScrollList extends AbstractContainerWidget {
             if (top >= getBottom()) break;
             boolean clip = entry.shownHeight() < entry.height;
             if (clip) graphics.enableScissor(getX(), top, getX() + getEntryWidth(), bottom);
-            entry.widget.render(graphics, mouseX, mouseY, partialTick);
+            String folder = entry.widget instanceof ResizableEntry resizable ? resizable.spriteFolder() : null;
+            BlockNetThemes.withFolder(folder, () -> entry.widget.render(graphics, mouseX, mouseY, partialTick));
             if (clip) graphics.disableScissor();
         }
         graphics.disableScissor();

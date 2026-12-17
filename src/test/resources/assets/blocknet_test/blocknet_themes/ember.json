@@ -1,0 +1,10 @@
+{
+  "parent": "blocknet:default",
+  "colors": {
+    "text": "#FFE8D0",
+    "text_selected": "#FFFFFF",
+    "text_secondary": "#C89070",
+    "hold": "#E07020",
+    "backdrop": "#70200800"
+  }
+}

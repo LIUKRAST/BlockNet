@@ -1,7 +1,7 @@
 package net.liukrast.blocknet.api.client.widget;
 
+import net.liukrast.blocknet.api.client.BlockNetTheme;
 import com.mojang.authlib.GameProfile;
-import net.liukrast.blocknet.client.BlockNetSprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -54,8 +54,8 @@ public class PlayerLabel extends AbstractWidget {
         PlayerFaceRenderer.draw(graphics, skin.get(), getX(), getY() + (height - FACE) / 2, FACE);
         var font = Minecraft.getInstance().font;
         int from = getX() + FACE + 4;
-        if (font.width(getMessage()) <= getRight() - from) graphics.drawString(font, getMessage(), from, getY() + (height - 8) / 2, BlockNetSprites.TEXT);
-        else renderScrollingString(graphics, font, getMessage(), from, getY(), getRight(), getBottom(), BlockNetSprites.TEXT);
+        if (font.width(getMessage()) <= getRight() - from) graphics.drawString(font, getMessage(), from, getY() + (height - 8) / 2, BlockNetTheme.current().text());
+        else renderScrollingString(graphics, font, getMessage(), from, getY(), getRight(), getBottom(), BlockNetTheme.current().text());
     }
 
     @Override

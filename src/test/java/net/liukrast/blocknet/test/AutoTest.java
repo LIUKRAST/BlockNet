@@ -1,7 +1,10 @@
 package net.liukrast.blocknet.test;
 
 import com.mojang.logging.LogUtils;
+import net.liukrast.blocknet.api.client.ScrollList;
 import net.liukrast.blocknet.api.client.row.SettingRow;
+import net.liukrast.blocknet.api.client.widget.BlockNetTextField;
+import net.liukrast.blocknet.api.client.widget.ColorPicker;
 import net.liukrast.blocknet.client.BlockNetScreen;
 import net.liukrast.blocknet.registry.BlockNetItems;
 import net.minecraft.client.Minecraft;
@@ -45,7 +48,7 @@ final class AutoTest {
     private static boolean worldRequested, measuring;
     private static long frameStart;
     private static int wait = 60, failures;
-    private static BlockPos demo, stress;
+    private static BlockPos demo, stress, gauge;
 
     static void start() {
         NeoForge.EVENT_BUS.addListener(AutoTest::tick);
@@ -89,10 +92,12 @@ final class AutoTest {
         step(() -> {
             demo = MC.player.blockPosition().offset(2, 0, 0);
             stress = MC.player.blockPosition().offset(0, 0, 2);
+            gauge = MC.player.blockPosition().offset(-2, 0, 0);
             var server = MC.getSingleplayerServer();
             server.execute(() -> {
                 server.overworld().setBlockAndUpdate(demo, DemoBlocks.DEMO.get().defaultBlockState());
                 server.overworld().setBlockAndUpdate(stress, DemoBlocks.STRESS.get().defaultBlockState());
+                server.overworld().setBlockAndUpdate(gauge, DemoBlocks.GAUGE.get().defaultBlockState());
                 server.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, BlockNetItems.WRENCH.toStack());
             });
         });
@@ -138,17 +143,17 @@ final class AutoTest {
         });
         step(() -> {
             check("menu saved", server("animation"), DemoBlockEntity.Animation.SLAM);
-            SettingRow<?> row = row("Primary Color");
-            click((AbstractWidget) row.children().getFirst(), 0.5, 0.5);
+            shot("3_visual");
+            click(child(row("Primary Color"), "Custom color"), 0.5, 0.5);
         });
         step(() -> {
             shot("4_color_open");
-            click((AbstractWidget) row("Primary Color").children().get(1), 0.5, 0.5);
+            click(child(row("Primary Color"), ColorPicker.class), 0.5, 0.5);
         });
         step(() -> {
             check("graphic data synced by the block", client("primary_color"), server("primary_color"));
             check("color changed", Objects.equals(server("primary_color"), 0x3366CC), false);
-            AbstractWidget field = (AbstractWidget) row("Primary Color").children().get(2);
+            AbstractWidget field = child(row("Primary Color"), BlockNetTextField.class);
             click(field, 0.9, 0.5);
             for (int i = 0; i < 8; i++) MC.screen.keyPressed(GLFW.GLFW_KEY_BACKSPACE, 0, 0);
             for (char c : "#FF8800".toCharArray()) MC.screen.charTyped(c, 0);
@@ -157,6 +162,10 @@ final class AutoTest {
         });
         step(() -> {
             check("text saved", server("primary_color"), 0xFF8800);
+            AbstractWidget list = list();
+            MC.screen.mouseScrolled(list.getX() + 20, list.getY() + 20, 0, 40);
+        });
+        step(() -> {
             AbstractWidget slider = (AbstractWidget) row("Animation Duration").children().getFirst();
             double y = slider.getY() + 6;
             MC.screen.mouseClicked(slider.getX() + 3, y, 0);
@@ -184,13 +193,22 @@ final class AutoTest {
         step(() -> {
             report("200 settings, still");
             shot("6_stress");
-            AbstractWidget list = (AbstractWidget) MC.screen.children().get(1);
+            AbstractWidget list = list();
             MC.screen.mouseScrolled(list.getX() + 20, list.getY() + 20, 0, -40);
         });
         step(() -> {
             report("200 settings, scrolling");
             shot("7_scrolled");
             MC.screen.onClose();
+            use(gauge);
+        });
+        step(() -> {
+            check("gauge opened", MC.screen instanceof BlockNetScreen, true);
+            shot("9_gauge");
+            click("Save and close", 0);
+        });
+        step(() -> {
+            check("footer button closes", MC.screen == null, true);
             MC.options.guiScale().set(0);
             MC.getWindow().setWindowed(640, 480);
         });
@@ -260,6 +278,23 @@ final class AutoTest {
         double mouseX = widget.getX() + widget.getWidth() * x, mouseY = widget.getY() + widget.getHeight() * y;
         MC.screen.mouseClicked(mouseX, mouseY, 0);
         if (MC.screen != null) MC.screen.mouseReleased(mouseX, mouseY, 0);
+    }
+
+    private static AbstractWidget list() {
+        AbstractWidget list = null;
+        for (GuiEventListener child : MC.screen.children()) if (child instanceof ScrollList scroll) list = scroll;
+        if (list == null) throw new IllegalStateException("No list");
+        return list;
+    }
+
+    private static AbstractWidget child(SettingRow<?> row, String text) {
+        for (var widget : row.children()) if (widget.getMessage().getString().equals(text)) return widget;
+        throw new IllegalStateException("No widget called " + text);
+    }
+
+    private static AbstractWidget child(SettingRow<?> row, Class<?> type) {
+        for (var widget : row.children()) if (type.isInstance(widget)) return widget;
+        throw new IllegalStateException("No widget of type " + type.getSimpleName());
     }
 
     private static SettingRow<?> row(String title) {

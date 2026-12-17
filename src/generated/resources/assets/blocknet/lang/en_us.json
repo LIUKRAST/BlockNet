@@ -1,6 +1,9 @@
 {
+  "blocknet.custom_color": "Custom color",
   "blocknet.denied": "You can't change the settings of this block",
+  "blocknet.next": "Next",
   "blocknet.no_row": "No editor for %s",
   "blocknet.overview": "Overview",
+  "blocknet.previous": "Previous",
   "item.blocknet.wrench": "Wrench"
 }

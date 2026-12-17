@@ -48,6 +48,9 @@ public final class BlockNetDatagen {
             add("blocknet.overview", "Overview");
             add("blocknet.denied", "You can't change the settings of this block");
             add("blocknet.no_row", "No editor for %s");
+            add("blocknet.previous", "Previous");
+            add("blocknet.next", "Next");
+            add("blocknet.custom_color", "Custom color");
         }
     }
 

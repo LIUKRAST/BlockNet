@@ -6,6 +6,7 @@ import net.liukrast.blocknet.api.client.row.SettingRow;
 import net.liukrast.blocknet.api.setting.BlockNetSetting;
 import net.liukrast.blocknet.api.setting.BlockNetSettings;
 import net.liukrast.blocknet.api.setting.SettingCategory;
+import net.liukrast.blocknet.api.setting.SettingType;
 import net.liukrast.blocknet.network.BlockNetNetworking;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -44,6 +45,18 @@ public class SettingsSession {
     boolean isValid() {
         var player = Minecraft.getInstance().player;
         return player != null && !blockEntity.isRemoved() && BlockNetNetworking.canUse(player, configurable);
+    }
+
+    BlockEntity blockEntity() {
+        return blockEntity;
+    }
+
+    boolean hasSidebar() {
+        return configurable.hasSidebar();
+    }
+
+    ResourceLocation theme() {
+        return configurable.getTheme();
     }
 
     Map<String, BlockNetSetting<?>> visibleSettings() {
@@ -108,7 +121,7 @@ public class SettingsSession {
         Component title = blockEntity instanceof Nameable nameable ? nameable.getDisplayName() : blockEntity.getBlockState().getBlock().getName();
         SettingsSession session = new SettingsSession(state.pos(), blockEntity, configurable);
         session.accept(state);
-        minecraft.setScreen(new BlockNetScreen(title, session));
+        minecraft.setScreen(new BlockNetScreen(title, session, BlockNetVisuals.createMenu(blockEntity)));
     }
 
     public static void onDenied(BlockNetNetworking.Denied payload) {
@@ -133,6 +146,11 @@ public class SettingsSession {
         @Override
         public String key() {
             return key;
+        }
+
+        @Override
+        public SettingType<?> type() {
+            return setting.type();
         }
 
         @Override

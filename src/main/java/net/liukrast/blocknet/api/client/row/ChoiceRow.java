@@ -73,7 +73,8 @@ public class ChoiceRow<T> extends ExpandableRow<T> {
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
-        BlockNetSprites.draw(graphics, isExpanded() ? BlockNetSprites.ARROW_UP : BlockNetSprites.ARROW_DOWN,
-                header.getRight() - ARROW - 4, header.getY() + (header.getHeight() - ARROW) / 2, ARROW, ARROW);
+        BlockNetSprites.withContentOffset(graphics, header.sprite(), () ->
+                BlockNetSprites.draw(graphics, isExpanded() ? BlockNetSprites.ARROW_UP : BlockNetSprites.ARROW_DOWN,
+                        header.getRight() - ARROW - 4, header.getY() + (header.getHeight() - ARROW) / 2, ARROW, ARROW));
     }
 }

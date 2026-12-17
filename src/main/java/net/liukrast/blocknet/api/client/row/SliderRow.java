@@ -1,9 +1,9 @@
 package net.liukrast.blocknet.api.client.row;
 
+import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.liukrast.blocknet.api.client.SettingContext;
 import net.liukrast.blocknet.api.client.widget.BlockNetSlider;
 import net.liukrast.blocknet.api.setting.NumberSetting;
-import net.liukrast.blocknet.client.BlockNetSprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -58,6 +58,6 @@ public class SliderRow<N extends Number> extends LabeledRow<N> {
         super.renderWidget(graphics, mouseX, mouseY, partialTick);
         Font font = Minecraft.getInstance().font;
         graphics.drawString(font, text, getRight() - PADDING - font.width(text), getY() + (LINE_HEIGHT - 8) / 2,
-                context.editable() ? BlockNetSprites.TEXT : BlockNetSprites.TEXT_DISABLED);
+                context.editable() ? BlockNetTheme.current().text() : BlockNetTheme.current().textDisabled());
     }
 }

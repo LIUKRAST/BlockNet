@@ -1,7 +1,9 @@
 package net.liukrast.blocknet.api.client.row;
 
+import net.liukrast.blocknet.BlockNetConstants;
 import net.liukrast.blocknet.api.client.ResizableEntry;
 import net.liukrast.blocknet.api.client.SettingContext;
+import net.liukrast.blocknet.api.setting.SettingType;
 import net.liukrast.blocknet.client.BlockNetSprites;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
@@ -70,6 +72,18 @@ public abstract class SettingRow<T> extends AbstractContainerWidget implements R
     protected final void remove(AbstractWidget widget) {
         if (getFocused() == widget) setFocused((GuiEventListener) null);
         children.remove(widget);
+    }
+
+    /**
+     * Uses the sprites of the folder of the setting type first: {@code color/} for {@link net.liukrast.blocknet.api.setting.ColorSetting},
+     * {@code <namespace>/<path>/} for types of other mods.
+     */
+    @Override
+    public @Nullable String spriteFolder() {
+        SettingType<?> type = context.type();
+        if (type == null) return null;
+        var id = type.id();
+        return id.getNamespace().equals(BlockNetConstants.MOD_ID) ? id.getPath() : id.getNamespace() + "/" + id.getPath();
     }
 
     @Override

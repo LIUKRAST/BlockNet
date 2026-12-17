@@ -1,5 +1,6 @@
 package net.liukrast.blocknet.api.client.widget;
 
+import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.liukrast.blocknet.client.BlockNetSprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,10 +31,18 @@ public class BlockNetButton extends AbstractButton {
 
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        var sprites = selected ? BlockNetSprites.BUTTON_SELECTED : BlockNetSprites.BUTTON;
-        BlockNetSprites.draw(graphics, sprites.get(active, isHoveredOrFocused()), getX(), getY(), width, height);
-        int color = !active ? BlockNetSprites.TEXT_DISABLED : selected ? BlockNetSprites.TEXT_SELECTED : BlockNetSprites.TEXT;
-        renderScrollingString(graphics, Minecraft.getInstance().font, 4, color);
+        int color = !active ? BlockNetTheme.current().textDisabled() : selected ? BlockNetTheme.current().textSelected() : BlockNetTheme.current().text();
+        BlockNetSprites.drawWithContent(graphics, sprite(), getX(), getY(), width, height,
+                () -> renderScrollingString(graphics, Minecraft.getInstance().font, 4, color));
+    }
+
+    /**
+     * Returns the name of the sprite drawn now, to place other things on the button with its content offset.
+     *
+     * @return the sprite name
+     */
+    public String sprite() {
+        return (selected ? BlockNetSprites.BUTTON_SELECTED : BlockNetSprites.BUTTON).get(active, isHoveredOrFocused());
     }
 
     @Override

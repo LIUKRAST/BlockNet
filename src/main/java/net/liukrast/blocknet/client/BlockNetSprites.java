@@ -6,10 +6,9 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.liukrast.blocknet.BlockNetConstants;
+import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
@@ -17,36 +16,74 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 public final class BlockNetSprites {
-    public static final ResourceLocation
-            PANEL = BlockNetConstants.id("panel"),
-            ROW = BlockNetConstants.id("row"),
-            ARROW_DOWN = BlockNetConstants.id("arrow_down"),
-            ARROW_UP = BlockNetConstants.id("arrow_up"),
-            SLIDER_TRACK = BlockNetConstants.id("slider_track"),
-            SCROLL_TRACK = BlockNetConstants.id("scroll_track"),
-            SCROLL_THUMB = BlockNetConstants.id("scroll_thumb");
+    public static final String
+            PANEL = "panel",
+            ROW = "row",
+            ARROW_DOWN = "arrow_down",
+            ARROW_UP = "arrow_up",
+            ARROW_LEFT = "arrow_left",
+            ARROW_RIGHT = "arrow_right",
+            SLIDER_TRACK = "slider_track",
+            SCROLL_TRACK = "scroll_track",
+            SCROLL_THUMB = "scroll_thumb";
 
-    public static final WidgetSprites
-            TAB = states("tab"),
-            TAB_SELECTED = states("tab_selected"),
-            BUTTON = states("button"),
-            BUTTON_SELECTED = states("button_selected"),
-            SWITCH_ON = states("switch_on"),
-            SWITCH_OFF = states("switch_off"),
-            SLIDER_KNOB = states("slider_knob"),
-            FIELD = states("field");
-
-    public static final int
-            TEXT = 0xFFFFFFFF,
-            TEXT_SELECTED = 0xFFFFFFFF,
-            TEXT_SECONDARY = 0xFFA0A0A0,
-            TEXT_DISABLED = 0xFF808080,
-            HOLD = 0xFFA03030;
+    public static final States
+            TAB = new States("tab"),
+            TAB_SELECTED = new States("tab_selected"),
+            BUTTON = new States("button"),
+            BUTTON_SELECTED = new States("button_selected"),
+            SWITCH_ON = new States("switch_on"),
+            SWITCH_OFF = new States("switch_off"),
+            SLIDER_KNOB = new States("slider_knob"),
+            FIELD = new States("field"),
+            SWATCH = new States("swatch"),
+            SWATCH_SELECTED = new States("swatch_selected"),
+            SWATCH_CUSTOM = new States("swatch_custom"),
+            SWATCH_CUSTOM_SELECTED = new States("swatch_custom_selected");
 
     private BlockNetSprites() {}
 
-    private static WidgetSprites states(String name) {
-        return new WidgetSprites(BlockNetConstants.id(name), BlockNetConstants.id(name + "_disabled"), BlockNetConstants.id(name + "_hover"));
+    /**
+     * The sprite names of a widget: normal, disabled and hovered.
+     */
+    public record States(String enabled, String disabled, String hovered) {
+        States(String name) {
+            this(name, name + "_disabled", name + "_hover");
+        }
+
+        public String get(boolean active, boolean hovered) {
+            return !active ? disabled : hovered ? this.hovered : enabled;
+        }
+    }
+
+    /**
+     * Draws a sprite of the current theme, then its content moved by the content offset of the sprite.
+     */
+    public static void drawWithContent(GuiGraphics graphics, String name, int x, int y, int width, int height, Runnable content) {
+        draw(graphics, name, x, y, width, height);
+        withContentOffset(graphics, name, content);
+    }
+
+    /**
+     * Draws content moved by the content offset of a sprite of the current theme.
+     */
+    public static void withContentOffset(GuiGraphics graphics, String name, Runnable content) {
+        BlockNetTheme.Offset offset = BlockNetTheme.current().contentOffset(name);
+        if (offset.equals(BlockNetTheme.Offset.ZERO)) {
+            content.run();
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(offset.x(), offset.y(), 0);
+        content.run();
+        graphics.pose().popPose();
+    }
+
+    /**
+     * Draws a sprite of the current theme.
+     */
+    public static void draw(GuiGraphics graphics, String name, int x, int y, int width, int height) {
+        draw(graphics, BlockNetTheme.current().sprite(name), x, y, width, height);
     }
 
     public static void draw(GuiGraphics graphics, ResourceLocation id, int x, int y, int width, int height) {

@@ -23,10 +23,12 @@ public class DemoBlocks {
 
     public static final DeferredBlock<Block> DEMO = BLOCKS.register("demo", () -> new DemoBlock(BlockBehaviour.Properties.of()));
     public static final DeferredBlock<Block> STRESS = BLOCKS.register("stress", () -> new DemoBlock(BlockBehaviour.Properties.of()));
+    public static final DeferredBlock<Block> GAUGE = BLOCKS.register("gauge", () -> new DemoBlock(BlockBehaviour.Properties.of()));
+    public static final DeferredItem<BlockItem> GAUGE_ITEM = ITEMS.registerSimpleBlockItem(GAUGE);
     public static final DeferredItem<BlockItem> DEMO_ITEM = ITEMS.registerSimpleBlockItem(DEMO);
     public static final DeferredItem<BlockItem> STRESS_ITEM = ITEMS.registerSimpleBlockItem(STRESS);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DemoBlockEntity>> BLOCK_ENTITY = BLOCK_ENTITIES.register("demo",
-            () -> BlockEntityType.Builder.of(DemoBlockEntity::new, DEMO.get(), STRESS.get()).build(null));
+            () -> BlockEntityType.Builder.of(DemoBlockEntity::new, DEMO.get(), STRESS.get(), GAUGE.get()).build(null));
 
     public DemoBlocks(IEventBus bus) {
         BLOCKS.register(bus);

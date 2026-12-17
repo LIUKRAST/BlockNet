@@ -49,13 +49,16 @@ public class BlockNetTextField extends EditBox {
 
     @Override
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        BlockNetSprites.draw(graphics, BlockNetSprites.FIELD.get(active, isFocused()), getX(), getY(), width, height);
+        String sprite = BlockNetSprites.FIELD.get(active, isFocused());
+        BlockNetSprites.draw(graphics, sprite, getX(), getY(), width, height);
         setEditable(active);
         int offsetY = (height - 8) / 2;
-        graphics.pose().pushPose();
-        graphics.pose().translate(MARGIN_X, offsetY, 0);
-        super.renderWidget(graphics, mouseX - MARGIN_X, mouseY - offsetY, partialTick);
-        graphics.pose().popPose();
+        BlockNetSprites.withContentOffset(graphics, sprite, () -> {
+            graphics.pose().pushPose();
+            graphics.pose().translate(MARGIN_X, offsetY, 0);
+            super.renderWidget(graphics, mouseX - MARGIN_X, mouseY - offsetY, partialTick);
+            graphics.pose().popPose();
+        });
     }
 
     @Override
