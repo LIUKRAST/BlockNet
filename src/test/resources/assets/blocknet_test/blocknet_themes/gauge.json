@@ -9,6 +9,7 @@
     "header": 16,
     "padding": { "left": 6, "top": 4, "right": 6, "bottom": 4 },
     "title": { "y": 4, "align": "center", "shadow": false },
-    "footer": { "height": 32, "margin": 7, "margin_right": 13, "inner_margin": 4, "spacing": 2, "button_y": 8 }
+    "footer": { "height": 32, "margin": 7, "margin_right": 13, "inner_margin": 4, "spacing": 2, "button_y": 8, "overhang": 8 },
+    "block": { "size": 64, "x": 3, "y": -15 }
   }
 }

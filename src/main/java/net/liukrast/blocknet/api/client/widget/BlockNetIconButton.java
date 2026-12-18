@@ -20,6 +20,7 @@ public class BlockNetIconButton extends AbstractButton {
     private final BlockNetIcon icon;
     private final Runnable onPress;
     private boolean selected;
+    private int iconMargin = MARGIN;
 
     /**
      * Creates a button of the normal size.
@@ -43,6 +44,15 @@ public class BlockNetIconButton extends AbstractButton {
         return selected;
     }
 
+    /**
+     * Sets the space between the border of the button and the icon, {@link #MARGIN} by default.
+     *
+     * @param iconMargin the space in pixels
+     */
+    public void setIconMargin(int iconMargin) {
+        this.iconMargin = Math.max(0, iconMargin);
+    }
+
     @Override
     public void onPress() {
         onPress.run();
@@ -52,7 +62,7 @@ public class BlockNetIconButton extends AbstractButton {
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         var sprites = selected ? BlockNetSprites.BUTTON_SELECTED : BlockNetSprites.BUTTON;
         boolean hovered = isHoveredOrFocused();
-        int size = Math.min(width, height) - MARGIN * 2;
+        int size = Math.max(0, Math.min(width, height) - iconMargin * 2);
         BlockNetSprites.drawWithContent(graphics, sprites.get(active, hovered), getX(), getY(), width, height,
                 () -> icon.render(graphics, new BlockNetIcon.Context(getX() + (width - size) / 2, getY() + (height - size) / 2, size,
                         partialTick, hovered, selected, active)));

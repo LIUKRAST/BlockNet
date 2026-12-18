@@ -19,6 +19,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
@@ -37,7 +38,6 @@ import java.util.Set;
 public class BlockNetScreen extends Screen {
     private static final int SCREEN_MARGIN = 10;
     private static final int DEFAULT_FOOTER = 28;
-    private static final int BUTTON = BlockNetIcon.SIZE + BlockNetIconButton.MARGIN * 2;
 
     final SettingsSession session;
     private final @Nullable BlockNetMenu menu;
@@ -80,6 +80,11 @@ public class BlockNetScreen extends Screen {
     @Override
     protected void init() {
         theme = BlockNetTheme.get(session.theme());
+        // The rows are laid out while they are added: they read the layout of the theme
+        BlockNetThemes.with(theme, this::initWidgets);
+    }
+
+    private void initWidgets() {
         BlockNetLayout layout = theme.layout();
         leftButtons.clear();
         rightButtons.clear();
@@ -137,18 +142,24 @@ public class BlockNetScreen extends Screen {
     }
 
     private void placeFooterButtons(BlockNetLayout.Footer layout) {
-        int y = footer.top() + (layout.buttonY() >= 0 ? layout.buttonY() : (footer.height() - BUTTON) / 2);
+        int size = layout.buttonSize();
+        int y = footer.top() + (layout.buttonY() >= 0 ? layout.buttonY() : (footer.height() - size) / 2);
         for (int i = 0; i < leftButtons.size(); i++) {
-            addRenderableWidget(leftButtons.get(i)).setPosition(footer.left() + layout.margin() + i * (BUTTON + layout.spacing()), y);
+            place(addRenderableWidget(leftButtons.get(i)), layout, footer.left() + layout.margin() + i * (size + layout.spacing()), y);
         }
         for (int i = 0; i < rightButtons.size(); i++) {
-            addRenderableWidget(rightButtons.get(i)).setPosition(footer.right() - layout.marginRight() - BUTTON - i * (BUTTON + layout.spacing()), y);
+            place(addRenderableWidget(rightButtons.get(i)), layout, footer.right() - layout.marginRight() - size - i * (size + layout.spacing()), y);
         }
+    }
+
+    private static void place(FooterButton button, BlockNetLayout.Footer layout, int x, int y) {
+        button.setRectangle(layout.buttonSize(), layout.buttonSize(), x, y);
+        button.setIconMargin(layout.iconMargin());
     }
 
     private int footerGroupWidth(int buttons, boolean right) {
         BlockNetLayout.Footer layout = theme.layout().footer();
-        return (right ? layout.marginRight() : layout.margin()) + buttons * BUTTON + (buttons - 1) * layout.spacing() + layout.innerMargin();
+        return (right ? layout.marginRight() : layout.margin()) + buttons * layout.buttonSize() + (buttons - 1) * layout.spacing() + layout.innerMargin();
     }
 
     private List<TabButton> createTabs() {
@@ -275,16 +286,36 @@ public class BlockNetScreen extends Screen {
         BlockNetSprites.draw(graphics, BlockNetSprites.PANEL, panel.left(), panel.top(), panel.width(), panel.height());
         drawOptional(graphics, "panel_header", header);
         drawOptional(graphics, "panel_body", body);
-        drawOptional(graphics, "panel_footer", footer);
+        int overhang = theme.layout().footer().overhang();
+        drawOptional(graphics, "panel_footer", new ScreenRectangle(footer.left(), footer.top(), footer.width() + overhang, footer.height()));
         if (!leftButtons.isEmpty()) {
             drawOptional(graphics, "panel_footer_left", new ScreenRectangle(footer.left(), footer.top(), footerGroupWidth(leftButtons.size(), false), footer.height()));
         }
         if (!rightButtons.isEmpty()) {
             int groupWidth = footerGroupWidth(rightButtons.size(), true);
-            drawOptional(graphics, "panel_footer_right", new ScreenRectangle(footer.right() - groupWidth, footer.top(), groupWidth, footer.height()));
+            drawOptional(graphics, "panel_footer_right", new ScreenRectangle(footer.right() - groupWidth, footer.top(), groupWidth + overhang, footer.height()));
         }
+        drawBlock(graphics);
         if (menu == null || menu.showTitle()) drawTitle(graphics);
         if (menu != null) menu.renderBackground(graphics, context, mouseX, mouseY, partialTick);
+    }
+
+    /**
+     * Draws the block of the menu outside the panel, where the layout of the theme puts it.
+     */
+    private void drawBlock(GuiGraphics graphics) {
+        BlockNetLayout.Preview block = theme.layout().block();
+        if (block.size() <= 0) return;
+        ItemStack stack = new ItemStack(session.blockEntity().getBlockState().getBlock());
+        if (stack.isEmpty()) return;
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(panel.right() + block.x(), panel.bottom() - block.y() - block.size(), 0);
+        // Same scale on every axis, or the normals of the model are bent and the block is lit too dark
+        float scale = block.size() / 16f;
+        pose.scale(scale, scale, scale);
+        graphics.renderFakeItem(stack, 0, 0);
+        pose.popPose();
     }
 
     private void drawOptional(GuiGraphics graphics, String name, ScreenRectangle area) {

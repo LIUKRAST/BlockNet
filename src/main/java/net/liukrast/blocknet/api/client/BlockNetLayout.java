@@ -16,10 +16,13 @@ import java.util.Locale;
  *   "header": 22,
  *   "padding": { "left": 8, "top": 0, "right": 8, "bottom": 8 },
  *   "title": { "x": 9, "y": 8, "align": "left", "shadow": true, "plate": { "left": 4, "top": 2, "right": 4, "bottom": 2 } },
- *   "footer": { "height": 0, "margin": 6, "margin_right": 6, "inner_margin": 4, "spacing": 2, "button_y": -1 },
+ *   "footer": { "height": 0, "margin": 6, "margin_right": 6, "inner_margin": 4, "spacing": 2, "button_y": -1, "overhang": 0,
+ *               "button_size": 20, "icon_margin": 2 },
  *   "tabs": { "width_percent": 30, "min_width": 70, "max_width": 115, "gap": 0, "spacing": 1, "height": 20,
  *             "height_with_mod": 26, "icon_x": 3, "text_x": 22, "text_right": 3, "title_y": 4, "mod_y": 14 },
- *   "sections": { "height": 16, "margin_top": 4, "icon_x": 0, "text_x": 18 }
+ *   "sections": { "height": 16, "margin_top": 4, "icon_x": 0, "text_x": 18 },
+ *   "block": { "size": 0, "x": 0, "y": 0 },
+ *   "icons": { "button_size": 20, "icon_margin": 2 }
  * }
  * }</pre>
  * Missing fields come from the parent theme. The panel is split from top to bottom in header, body and footer.
@@ -29,6 +32,10 @@ import java.util.Locale;
  * Its buttons start {@code margin} pixels from the left side and {@code margin_right} pixels from the right side
  * ({@code margin} when not given), {@code spacing} pixels apart, and {@code button_y} pixels
  * from its top ({@code -1} centers them). The area of each group of buttons ends {@code inner_margin} pixels after the last one.
+ * Footer buttons are {@code button_size} pixels wide and high, with the icon {@code icon_margin} pixels from their border:
+ * the icon is scaled to fit.
+ * The sprites {@code panel_footer} and {@code panel_footer_right} go {@code overhang} pixels past the right side of the
+ * panel, for a shape that sticks out like an arrow; the buttons don't move.
  * {@code align} is {@code left}, {@code center} or {@code right}; {@code x} is ignored when centered.
  * <p>
  * {@code tabs} places the sidebar: it is {@code width_percent} of the content width, between {@code min_width} and
@@ -44,12 +51,43 @@ import java.util.Locale;
  * A title is {@code height} pixels high, plus {@code margin_top} pixels of space above it when it is not the first.
  * The icon of the tab starts {@code icon_x} pixels from the left and the text {@code text_x} pixels.
  * The sprite {@code section}, if the theme has it, is drawn behind the title; otherwise a line follows the text.
+ * <p>
+ * {@code block} draws the block of the menu outside the panel, like the menus of Create: a square of {@code size} pixels
+ * ({@code 16} is the size of an item, {@code 0} hides it) whose left side is {@code x} pixels right of the right side of
+ * the panel and whose bottom is {@code y} pixels above the bottom of the panel.
+ * <p>
+ * {@code icons} sizes the buttons of the rows of icons (enum settings shown with icons): they are {@code button_size}
+ * pixels wide and high, with the icon {@code icon_margin} pixels from their border. The arrows are as high as them.
  */
 public record BlockNetLayout(int maxWidth, int maxHeight, int header, Insets padding, Title title, Footer footer, Tabs tabs,
-                             Sections sections) {
+                             Sections sections, Preview block, Icons icons) {
     public static final BlockNetLayout DEFAULT = new BlockNetLayout(380, 240, 22, new Insets(8, 0, 8, 8),
-            new Title(9, 8, Align.LEFT, true, new Insets(4, 2, 4, 2)), new Footer(0, 6, 6, 4, 2, -1),
-            new Tabs(30, 70, 115, 0, 1, 20, 26, 3, 22, 3, 4, 14), new Sections(16, 4, 0, 18));
+            new Title(9, 8, Align.LEFT, true, new Insets(4, 2, 4, 2)), new Footer(0, 6, 6, 4, 2, -1, 0, 20, 2),
+            new Tabs(30, 70, 115, 0, 1, 20, 26, 3, 22, 3, 4, 14), new Sections(16, 4, 0, 18), Preview.NONE, Icons.DEFAULT);
+
+    /**
+     * A layout without the block drawn outside the panel, as in BlockNet 0.2.0.
+     */
+    public BlockNetLayout(int maxWidth, int maxHeight, int header, Insets padding, Title title, Footer footer, Tabs tabs,
+                          Sections sections) {
+        this(maxWidth, maxHeight, header, padding, title, footer, tabs, sections, Preview.NONE, Icons.DEFAULT);
+    }
+
+    /**
+     * The buttons of the rows of icons: {@code buttonSize} pixels wide and high, with the icon {@code iconMargin} pixels
+     * from their border.
+     */
+    public record Icons(int buttonSize, int iconMargin) {
+        public static final Icons DEFAULT = new Icons(20, 2);
+    }
+
+    /**
+     * The block of the menu drawn outside the panel: a square of {@code size} pixels whose left side is {@code x} pixels
+     * right of the panel and whose bottom is {@code y} pixels above the bottom of the panel. A size of 0 hides it.
+     */
+    public record Preview(int size, int x, int y) {
+        public static final Preview NONE = new Preview(0, 0, 0);
+    }
 
     /**
      * Space inside an area.
@@ -66,7 +104,15 @@ public record BlockNetLayout(int maxWidth, int maxHeight, int header, Insets pad
     /**
      * The area at the bottom of the panel, with the buttons of the menu.
      */
-    public record Footer(int height, int margin, int marginRight, int innerMargin, int spacing, int buttonY) {}
+    public record Footer(int height, int margin, int marginRight, int innerMargin, int spacing, int buttonY, int overhang,
+                         int buttonSize, int iconMargin) {
+        /**
+         * A footer that stays inside the panel, with buttons of the normal size, as in BlockNet 0.2.0.
+         */
+        public Footer(int height, int margin, int marginRight, int innerMargin, int spacing, int buttonY) {
+            this(height, margin, marginRight, innerMargin, spacing, buttonY, 0, 20, 2);
+        }
+    }
 
     private static Insets insets(JsonObject json, String key, Insets parent) {
         if (!json.has(key)) return parent;
@@ -132,7 +178,8 @@ public record BlockNetLayout(int maxWidth, int maxHeight, int header, Insets pad
             int marginRight = GsonHelper.getAsInt(object, "margin_right", object.has("margin") ? margin : footer.marginRight);
             footer = new Footer(GsonHelper.getAsInt(object, "height", footer.height), margin, marginRight,
                     GsonHelper.getAsInt(object, "inner_margin", footer.innerMargin), GsonHelper.getAsInt(object, "spacing", footer.spacing),
-                    GsonHelper.getAsInt(object, "button_y", footer.buttonY));
+                    GsonHelper.getAsInt(object, "button_y", footer.buttonY), GsonHelper.getAsInt(object, "overhang", footer.overhang),
+                    GsonHelper.getAsInt(object, "button_size", footer.buttonSize), GsonHelper.getAsInt(object, "icon_margin", footer.iconMargin));
         }
         Tabs tabs = parent.tabs;
         if (json.has("tabs")) {
@@ -150,7 +197,18 @@ public record BlockNetLayout(int maxWidth, int maxHeight, int header, Insets pad
             sections = new Sections(GsonHelper.getAsInt(object, "height", sections.height), GsonHelper.getAsInt(object, "margin_top", sections.marginTop),
                     GsonHelper.getAsInt(object, "icon_x", sections.iconX), GsonHelper.getAsInt(object, "text_x", sections.textX));
         }
+        Preview block = parent.block;
+        if (json.has("block")) {
+            JsonObject object = GsonHelper.getAsJsonObject(json, "block");
+            block = new Preview(GsonHelper.getAsInt(object, "size", block.size), GsonHelper.getAsInt(object, "x", block.x),
+                    GsonHelper.getAsInt(object, "y", block.y));
+        }
+        Icons icons = parent.icons;
+        if (json.has("icons")) {
+            JsonObject object = GsonHelper.getAsJsonObject(json, "icons");
+            icons = new Icons(GsonHelper.getAsInt(object, "button_size", icons.buttonSize), GsonHelper.getAsInt(object, "icon_margin", icons.iconMargin));
+        }
         return new BlockNetLayout(GsonHelper.getAsInt(json, "max_width", parent.maxWidth), GsonHelper.getAsInt(json, "max_height", parent.maxHeight),
-                GsonHelper.getAsInt(json, "header", parent.header), padding, title, footer, tabs, sections);
+                GsonHelper.getAsInt(json, "header", parent.header), padding, title, footer, tabs, sections, block, icons);
     }
 }

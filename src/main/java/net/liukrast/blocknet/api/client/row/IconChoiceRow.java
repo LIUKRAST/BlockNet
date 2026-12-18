@@ -1,6 +1,7 @@
 package net.liukrast.blocknet.api.client.row;
 
 import net.liukrast.blocknet.api.client.BlockNetIcon;
+import net.liukrast.blocknet.api.client.BlockNetLayout;
 import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.liukrast.blocknet.api.client.SettingContext;
 import net.liukrast.blocknet.api.client.widget.BlockNetIconButton;
@@ -28,7 +29,6 @@ public class IconChoiceRow<T> extends SettingRow<T> {
     private static final int PADDING = 4;
     private static final int TITLE_HEIGHT = 9;
     private static final int GAP = 2;
-    private static final int BUTTON = BlockNetIcon.SIZE + BlockNetIconButton.MARGIN * 2;
     private static final int ARROW_WIDTH = 12, ARROW = 8;
 
     private final List<T> values;
@@ -37,6 +37,8 @@ public class IconChoiceRow<T> extends SettingRow<T> {
     private FormattedCharSequence title = FormattedCharSequence.EMPTY;
     private @Nullable Component titleTooltip;
     private int offset, shownCount, startX, iconsY;
+    /** The side of the buttons, from the layout of the theme. */
+    private int buttonSize = BlockNetLayout.Icons.DEFAULT.buttonSize();
     private @Nullable T shownValue;
 
     /**
@@ -82,19 +84,25 @@ public class IconChoiceRow<T> extends SettingRow<T> {
         titleTooltip = !shortened ? description
                 : description == null ? context.title() : context.title().copy().append("\n").append(description);
 
+        BlockNetLayout.Icons icons = BlockNetTheme.current().layout().icons();
+        buttonSize = Math.max(1, icons.buttonSize());
+        for (BlockNetIconButton button : buttons) {
+            button.setSize(buttonSize, buttonSize);
+            button.setIconMargin(icons.iconMargin());
+        }
         int count = values.size();
-        boolean arrows = count * BUTTON + (count - 1) * GAP > available;
-        shownCount = arrows ? Math.max(1, (available - (ARROW_WIDTH + GAP) * 2 + GAP) / (BUTTON + GAP)) : count;
-        int group = shownCount * BUTTON + (shownCount - 1) * GAP;
+        boolean arrows = count * buttonSize + (count - 1) * GAP > available;
+        shownCount = arrows ? Math.max(1, (available - (ARROW_WIDTH + GAP) * 2 + GAP) / (buttonSize + GAP)) : count;
+        int group = shownCount * buttonSize + (shownCount - 1) * GAP;
         startX = (width - group) / 2;
         iconsY = PADDING + TITLE_HEIGHT + PADDING;
 
         previous.visible = next.visible = arrows;
-        previous.setRectangle(ARROW_WIDTH, BUTTON, getX() + startX - GAP - ARROW_WIDTH, getY() + iconsY);
-        next.setRectangle(ARROW_WIDTH, BUTTON, getX() + startX + group + GAP, getY() + iconsY);
+        previous.setRectangle(ARROW_WIDTH, buttonSize, getX() + startX - GAP - ARROW_WIDTH, getY() + iconsY);
+        next.setRectangle(ARROW_WIDTH, buttonSize, getX() + startX + group + GAP, getY() + iconsY);
         int index = values.indexOf(context.value());
         scrollTo(index >= offset && index < offset + shownCount ? offset : index - shownCount / 2);
-        return iconsY + BUTTON + PADDING;
+        return iconsY + buttonSize + PADDING;
     }
 
     private void scrollTo(int offset) {
@@ -103,7 +111,7 @@ public class IconChoiceRow<T> extends SettingRow<T> {
             BlockNetIconButton button = buttons.get(i);
             int slot = i - this.offset;
             button.visible = slot >= 0 && slot < shownCount;
-            button.setPosition(getX() + startX + slot * (BUTTON + GAP), getY() + iconsY);
+            button.setPosition(getX() + startX + slot * (buttonSize + GAP), getY() + iconsY);
         }
     }
 
@@ -125,7 +133,7 @@ public class IconChoiceRow<T> extends SettingRow<T> {
         private final int direction;
 
         ArrowButton(Component name, String sprite, int direction) {
-            super(0, 0, ARROW_WIDTH, BUTTON, name);
+            super(0, 0, ARROW_WIDTH, BlockNetLayout.Icons.DEFAULT.buttonSize(), name);
             this.sprite = sprite;
             this.direction = direction;
         }

@@ -35,6 +35,7 @@ public class ScrollList extends AbstractContainerWidget {
     private final int gap;
 
     private boolean layoutNeeded = true;
+    private boolean scrollBar;
     private int contentHeight;
     private double scroll, scrollTarget;
     private boolean draggingBar;
@@ -117,12 +118,12 @@ public class ScrollList extends AbstractContainerWidget {
     }
 
     /**
-     * Returns the width of the elements.
+     * Returns the width of the elements: the whole width, less the scroll bar when the elements don't fit.
      *
      * @return the width, without the scroll bar
      */
     public int getEntryWidth() {
-        return width - BAR_WIDTH - BAR_GAP;
+        return scrollBar ? width - BAR_WIDTH - BAR_GAP : width;
     }
 
     /**
@@ -137,13 +138,18 @@ public class ScrollList extends AbstractContainerWidget {
     private void update(double seconds) {
         if (layoutNeeded) {
             layoutNeeded = false;
-            for (Entry entry : entries) {
-                int old = entry.height;
-                entry.widget.setWidth(getEntryWidth());
-                entry.height = entry.widget instanceof ResizableEntry resizable ? resizable.layout(getEntryWidth()) : entry.widget.getHeight();
-                entry.widget.setHeight(entry.height);
+            // Without the scroll bar first: it only takes space when the elements are higher than the list
+            int[] old = new int[entries.size()];
+            for (int i = 0; i < old.length; i++) old[i] = entries.get(i).height;
+            scrollBar = false;
+            if (layout() > height) {
+                scrollBar = true;
+                layout();
+            }
+            for (int i = 0; i < old.length; i++) {
+                Entry entry = entries.get(i);
                 if (entry.shown < 0) entry.shown = entry.height;
-                else if (entry.height > old) reveal = entry;
+                else if (entry.height > old[i]) reveal = entry;
             }
         }
 
@@ -163,6 +169,22 @@ public class ScrollList extends AbstractContainerWidget {
             entry.widget.setPosition(getX(), y);
             y += entry.shownHeight() + gap;
         }
+    }
+
+    /**
+     * Sizes the elements to the entry width.
+     *
+     * @return the height of all the elements, with the gaps
+     */
+    private int layout() {
+        int total = 0;
+        for (Entry entry : entries) {
+            entry.widget.setWidth(getEntryWidth());
+            entry.height = entry.widget instanceof ResizableEntry resizable ? resizable.layout(getEntryWidth()) : entry.widget.getHeight();
+            entry.widget.setHeight(entry.height);
+            total += entry.height + gap;
+        }
+        return Math.max(0, total - gap);
     }
 
     private void revealStep() {
