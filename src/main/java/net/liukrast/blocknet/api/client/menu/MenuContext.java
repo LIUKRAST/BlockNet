@@ -1,5 +1,7 @@
 package net.liukrast.blocknet.api.client.menu;
 
+import net.liukrast.blocknet.api.BlockNetConfigurable;
+import net.liukrast.blocknet.api.BlockNetTarget;
 import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -11,9 +13,19 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  */
 public interface MenuContext {
     /**
-     * Returns the block entity whose settings are shown.
+     * Returns the block entity whose settings are shown, or that has the part whose settings are shown.
      */
     BlockEntity blockEntity();
+
+    /**
+     * Returns where the settings are: the block entity, and the part when it has more groups of settings.
+     */
+    BlockNetTarget target();
+
+    /**
+     * Returns the settings shown.
+     */
+    BlockNetConfigurable configurable();
 
     /**
      * Returns the title of the screen.

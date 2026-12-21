@@ -62,7 +62,10 @@ public class DemoBlockEntity extends BlockEntity implements BlockNetConfigurable
         }
     }
 
+    public static final String LAMP = "lamp";
+
     private final BlockNetSettings settings = new BlockNetSettings();
+    public final Lamp lamp = new Lamp();
     public final ColorSetting color = new ColorSetting(VISUAL, 0x3366CC);
     public boolean open = true;
 
@@ -182,12 +185,16 @@ public class DemoBlockEntity extends BlockEntity implements BlockNetConfigurable
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         settings.save(tag, registries);
+        CompoundTag lampTag = new CompoundTag();
+        lamp.settings.save(lampTag, registries);
+        tag.put("Lamp", lampTag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         settings.load(tag, registries);
+        lamp.settings.load(tag.getCompound("Lamp"), registries);
     }
 
     @Override
@@ -200,5 +207,37 @@ public class DemoBlockEntity extends BlockEntity implements BlockNetConfigurable
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * A part of the block with its own settings, like one of the gauges of a panel.
+     */
+    public class Lamp implements BlockNetConfigurable {
+        private final BlockNetSettings settings = new BlockNetSettings();
+
+        Lamp() {
+            settings.add("glowing", new BooleanSetting(VISUAL, false));
+            settings.add("brightness", new IntSetting(VISUAL, 8, 0, 15));
+        }
+
+        @Override
+        public BlockNetSettings getSettings() {
+            return settings;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.literal("Demo Lamp");
+        }
+
+        @Override
+        public boolean hasSidebar() {
+            return false;
+        }
+
+        @Override
+        public void onSettingsChanged() {
+            setChanged();
+        }
     }
 }

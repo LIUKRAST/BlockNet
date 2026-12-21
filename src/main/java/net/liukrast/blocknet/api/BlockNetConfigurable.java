@@ -5,11 +5,15 @@ import net.liukrast.blocknet.BlockNetConstants;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.neoforge.common.Tags;
 
 /**
- * A block entity whose settings can be changed with a wrench.
+ * A group of settings. A block entity that implements it can be changed with a wrench. Other groups, like the parts of
+ * a block or the settings of a block of another mod, are given with {@link BlockNetCapabilities#CONFIGURABLE} and
+ * opened with {@link BlockNetScreens}.
  */
 public interface BlockNetConfigurable {
     /**
@@ -50,13 +54,16 @@ public interface BlockNetConfigurable {
     }
 
     /**
-     * Checks if a player is close enough. Override it for structures bigger than one block. Called on both sides.
+     * Checks if a player is close enough. Override it for structures bigger than one block. Called only on the server,
+     * when the screen was opened with a wrench or by {@link BlockNetScreens#open(net.minecraft.server.level.ServerPlayer, BlockNetTarget)}:
+     * screens opened from far away use their own {@link BlockNetAccess}.
      *
      * @param player the player
+     * @param pos    the position of the block entity
      * @return {@code true} if the block can be reached
      */
-    default boolean canReach(Player player) {
-        return this instanceof BlockEntity blockEntity && player.canInteractWithBlock(blockEntity.getBlockPos(), EXTRA_REACH);
+    default boolean canReach(Player player, BlockPos pos) {
+        return player.canInteractWithBlock(pos, EXTRA_REACH);
     }
 
     /**
@@ -81,6 +88,15 @@ public interface BlockNetConfigurable {
     }
 
     /**
+     * Returns the title of the settings screen. Called only on the client, when the screen opens.
+     *
+     * @return the title, or {@code null} for the name of the block entity
+     */
+    default @Nullable Component getTitle() {
+        return null;
+    }
+
+    /**
      * Checks if the settings screen shows the sidebar with the tabs. Without it, all settings are in one list.
      * Called only on the client, when the screen is laid out.
      *
@@ -92,6 +108,7 @@ public interface BlockNetConfigurable {
 
     /**
      * Called on the server after a player changes a setting. Save and sync the block entity here.
+     * Players with the same settings open see the change without it.
      */
     default void onSettingsChanged() {}
 }

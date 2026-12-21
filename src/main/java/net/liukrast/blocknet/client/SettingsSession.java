@@ -1,6 +1,7 @@
 package net.liukrast.blocknet.client;
 
 import net.liukrast.blocknet.api.BlockNetConfigurable;
+import net.liukrast.blocknet.api.BlockNetTarget;
 import net.liukrast.blocknet.api.client.SettingContext;
 import net.liukrast.blocknet.api.client.row.SettingRow;
 import net.liukrast.blocknet.api.setting.BlockNetSetting;
@@ -11,7 +12,6 @@ import net.liukrast.blocknet.network.BlockNetNetworking;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,8 @@ import java.util.Map;
 import java.util.Set;
 
 public class SettingsSession {
-    private final BlockPos pos;
+    private final int session;
+    private final BlockNetTarget target;
     private final BlockEntity blockEntity;
     private final BlockNetConfigurable configurable;
     private final Map<String, Object> values = new HashMap<>();
@@ -36,15 +37,32 @@ public class SettingsSession {
     private final Map<String, Integer> waiting = new HashMap<>();
     private int sequence;
 
-    private SettingsSession(BlockPos pos, BlockEntity blockEntity, BlockNetConfigurable configurable) {
-        this.pos = pos;
+    private SettingsSession(int session, BlockNetTarget target, BlockEntity blockEntity, BlockNetConfigurable configurable) {
+        this.session = session;
+        this.target = target;
         this.blockEntity = blockEntity;
         this.configurable = configurable;
     }
 
     boolean isValid() {
-        var player = Minecraft.getInstance().player;
-        return player != null && !blockEntity.isRemoved() && BlockNetNetworking.canUse(player, configurable);
+        // The server checks how the screen was reached and closes it when that stops working
+        var level = Minecraft.getInstance().level;
+        return Minecraft.getInstance().player != null && level != null && !blockEntity.isRemoved() && target.find(level) == configurable;
+    }
+
+    /**
+     * Tells the server that the screen was closed.
+     */
+    void closed() {
+        if (Minecraft.getInstance().getConnection() != null) PacketDistributor.sendToServer(new BlockNetNetworking.Close(session));
+    }
+
+    BlockNetTarget target() {
+        return target;
+    }
+
+    BlockNetConfigurable configurable() {
+        return configurable;
     }
 
     BlockEntity blockEntity() {
@@ -76,8 +94,8 @@ public class SettingsSession {
         if (tag == null) return;
         values.put(key, value);
         waiting.put(key, ++sequence);
-        PacketDistributor.sendToServer(new BlockNetNetworking.Update(pos, key, tag, sequence));
-        if (openAt(pos) instanceof BlockNetScreen screen) screen.refreshRows();
+        PacketDistributor.sendToServer(new BlockNetNetworking.Update(session, key, tag, sequence));
+        if (openAt(session) instanceof BlockNetScreen screen) screen.refreshRows();
     }
 
     private boolean accept(BlockNetNetworking.State state) {
@@ -98,8 +116,8 @@ public class SettingsSession {
         return Minecraft.getInstance().player.registryAccess();
     }
 
-    private static @Nullable BlockNetScreen openAt(BlockPos pos) {
-        return Minecraft.getInstance().screen instanceof BlockNetScreen screen && screen.session.pos.equals(pos) ? screen : null;
+    private static @Nullable BlockNetScreen openAt(int session) {
+        return Minecraft.getInstance().screen instanceof BlockNetScreen screen && screen.session.session == session ? screen : null;
     }
 
     public static void onState(BlockNetNetworking.State state) {
@@ -107,7 +125,7 @@ public class SettingsSession {
             open(state);
             return;
         }
-        BlockNetScreen screen = openAt(state.pos());
+        BlockNetScreen screen = openAt(state.session());
         if (screen == null) return;
         if (screen.session.accept(state)) screen.rebuild();
         else screen.refreshRows();
@@ -116,16 +134,23 @@ public class SettingsSession {
     private static void open(BlockNetNetworking.State state) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return;
-        BlockEntity blockEntity = minecraft.level.getBlockEntity(state.pos());
-        if (!(blockEntity instanceof BlockNetConfigurable configurable)) return;
-        Component title = blockEntity instanceof Nameable nameable ? nameable.getDisplayName() : blockEntity.getBlockState().getBlock().getName();
-        SettingsSession session = new SettingsSession(state.pos(), blockEntity, configurable);
+        BlockEntity blockEntity = state.target().blockEntity(minecraft.level);
+        BlockNetConfigurable configurable = state.target().find(minecraft.level);
+        if (blockEntity == null || configurable == null) {
+            PacketDistributor.sendToServer(new BlockNetNetworking.Close(state.session()));
+            return;
+        }
+        Component title = configurable.getTitle();
+        if (title == null) {
+            title = blockEntity instanceof Nameable nameable ? nameable.getDisplayName() : blockEntity.getBlockState().getBlock().getName();
+        }
+        SettingsSession session = new SettingsSession(state.session(), state.target(), blockEntity, configurable);
         session.accept(state);
-        minecraft.setScreen(new BlockNetScreen(title, session, BlockNetVisuals.createMenu(blockEntity)));
+        minecraft.setScreen(new BlockNetScreen(title, session, BlockNetVisuals.createMenu(blockEntity, configurable)));
     }
 
     public static void onDenied(BlockNetNetworking.Denied payload) {
-        if (openAt(payload.pos()) == null) return;
+        if (openAt(payload.session()) == null) return;
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.setScreen(null);
         minecraft.gui.setOverlayMessage(Component.translatable("blocknet.denied"), false);

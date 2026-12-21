@@ -35,12 +35,13 @@ public final class RegisterBlockNetVisualsEvent extends Event implements IModBus
 
     /**
      * Registers the menu of a block entity type: footer buttons, extra widgets and custom drawing on its settings screen.
+     * It is used for the parts of the block entity too: the factory gets the settings that are opened.
      *
      * @param type    the block entity type
      * @param factory creates a menu each time the screen opens, or returns {@code null} for none
      * @param <T>     the block entity class
      */
-    public <T extends BlockEntity> void registerMenu(BlockEntityType<T> type, Function<? super T, ? extends BlockNetMenu> factory) {
+    public <T extends BlockEntity> void registerMenu(BlockEntityType<T> type, BlockNetMenu.Factory<? super T> factory) {
         BlockNetVisuals.registerMenu(type, factory);
     }
 

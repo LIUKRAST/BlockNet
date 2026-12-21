@@ -11,7 +11,8 @@ import java.util.Locale;
  * The areas of the panel of a theme, read from the {@code layout} object of the theme file:
  * <pre>{@code
  * "layout": {
- *   "max_width": 380,
+ *   "width": 380,
+ *   "min_height": 120,
  *   "max_height": 240,
  *   "header": 22,
  *   "padding": { "left": 8, "top": 0, "right": 8, "bottom": 8 },
@@ -25,7 +26,14 @@ import java.util.Locale;
  *   "icons": { "button_size": 20, "icon_margin": 2 }
  * }
  * }</pre>
- * Missing fields come from the parent theme. The panel is split from top to bottom in header, body and footer.
+ * Missing fields come from the parent theme.
+ * <p>
+ * The panel is {@code width} pixels wide. Its height follows the settings: it is as high as they need, but not less
+ * than {@code min_height} and not more than {@code max_height}; when they don't fit, the list scrolls. The height is
+ * measured on the overview, the page with the most settings, so the panel doesn't change size between tabs. Both sizes
+ * are reduced to fit the window. BlockNet 0.2 called the width {@code max_width}: that name is still read.
+ * <p>
+ * The panel is split from top to bottom in header, body and footer.
  * The settings are placed in the body, inside the padding. {@code padding} can also be one number for all sides.
  * <p>
  * The footer is shown when its height is above 0 or when the menu has footer buttons: then it is at least 28 pixels high.
@@ -59,18 +67,42 @@ import java.util.Locale;
  * {@code icons} sizes the buttons of the rows of icons (enum settings shown with icons): they are {@code button_size}
  * pixels wide and high, with the icon {@code icon_margin} pixels from their border. The arrows are as high as them.
  */
-public record BlockNetLayout(int maxWidth, int maxHeight, int header, Insets padding, Title title, Footer footer, Tabs tabs,
+public record BlockNetLayout(int width, int minHeight, int maxHeight, int header, Insets padding, Title title, Footer footer, Tabs tabs,
                              Sections sections, Preview block, Icons icons) {
-    public static final BlockNetLayout DEFAULT = new BlockNetLayout(380, 240, 22, new Insets(8, 0, 8, 8),
+    public static final BlockNetLayout DEFAULT = new BlockNetLayout(380, 120, 240, 22, new Insets(8, 0, 8, 8),
             new Title(9, 8, Align.LEFT, true, new Insets(4, 2, 4, 2)), new Footer(0, 6, 6, 4, 2, -1, 0, 20, 2),
             new Tabs(30, 70, 115, 0, 1, 20, 26, 3, 22, 3, 4, 14), new Sections(16, 4, 0, 18), Preview.NONE, Icons.DEFAULT);
 
     /**
-     * A layout without the block drawn outside the panel, as in BlockNet 0.2.0.
+     * A panel of fixed size, as in BlockNet 0.2.1.
+     *
+     * @deprecated use the constructor with {@code minHeight}: here the height is always {@code maxHeight}
      */
+    @Deprecated(since = "0.2.2")
+    public BlockNetLayout(int maxWidth, int maxHeight, int header, Insets padding, Title title, Footer footer, Tabs tabs,
+                          Sections sections, Preview block, Icons icons) {
+        this(maxWidth, maxHeight, maxHeight, header, padding, title, footer, tabs, sections, block, icons);
+    }
+
+    /**
+     * A panel of fixed size without the block drawn outside it, as in BlockNet 0.2.0.
+     *
+     * @deprecated use the constructor with {@code minHeight}: here the height is always {@code maxHeight}
+     */
+    @Deprecated(since = "0.2.2")
     public BlockNetLayout(int maxWidth, int maxHeight, int header, Insets padding, Title title, Footer footer, Tabs tabs,
                           Sections sections) {
-        this(maxWidth, maxHeight, header, padding, title, footer, tabs, sections, Preview.NONE, Icons.DEFAULT);
+        this(maxWidth, maxHeight, maxHeight, header, padding, title, footer, tabs, sections, Preview.NONE, Icons.DEFAULT);
+    }
+
+    /**
+     * Returns the width of the panel.
+     *
+     * @deprecated renamed to {@link #width()}: the panel is always this wide, when the window has room
+     */
+    @Deprecated(since = "0.2.2")
+    public int maxWidth() {
+        return width;
     }
 
     /**
@@ -208,7 +240,9 @@ public record BlockNetLayout(int maxWidth, int maxHeight, int header, Insets pad
             JsonObject object = GsonHelper.getAsJsonObject(json, "icons");
             icons = new Icons(GsonHelper.getAsInt(object, "button_size", icons.buttonSize), GsonHelper.getAsInt(object, "icon_margin", icons.iconMargin));
         }
-        return new BlockNetLayout(GsonHelper.getAsInt(json, "max_width", parent.maxWidth), GsonHelper.getAsInt(json, "max_height", parent.maxHeight),
-                GsonHelper.getAsInt(json, "header", parent.header), padding, title, footer, tabs, sections, block, icons);
+        int width = GsonHelper.getAsInt(json, "width", GsonHelper.getAsInt(json, "max_width", parent.width));
+        int maxHeight = GsonHelper.getAsInt(json, "max_height", parent.maxHeight);
+        int minHeight = Math.min(GsonHelper.getAsInt(json, "min_height", parent.minHeight), maxHeight);
+        return new BlockNetLayout(width, minHeight, maxHeight, GsonHelper.getAsInt(json, "header", parent.header), padding, title, footer, tabs, sections, block, icons);
     }
 }

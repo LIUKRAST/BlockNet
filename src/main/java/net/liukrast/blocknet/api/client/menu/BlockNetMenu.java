@@ -1,5 +1,8 @@
 package net.liukrast.blocknet.api.client.menu;
 
+import net.liukrast.blocknet.api.BlockNetConfigurable;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -10,6 +13,23 @@ import net.minecraft.client.gui.GuiGraphics;
  * theme changes, after all widgets were removed.
  */
 public interface BlockNetMenu {
+    /**
+     * Creates the menu of a block entity type each time a screen opens.
+     *
+     * @param <T> the block entity class
+     */
+    @FunctionalInterface
+    interface Factory<T extends BlockEntity> {
+        /**
+         * Creates a menu.
+         *
+         * @param blockEntity  the block entity
+         * @param configurable the settings shown: the block entity, or one of its parts
+         * @return the menu, or {@code null} for none
+         */
+        @Nullable BlockNetMenu create(T blockEntity, BlockNetConfigurable configurable);
+    }
+
     /**
      * Adds the buttons of the footer. Called before the areas are measured, because the buttons decide if there is a footer.
      *

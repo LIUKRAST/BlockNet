@@ -1,5 +1,6 @@
 package net.liukrast.blocknet.test;
 
+import net.liukrast.blocknet.api.BlockNetCapabilities;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -8,6 +9,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -34,6 +36,9 @@ public class DemoBlocks {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        // A second group of settings in the same block, opened on its own
+        bus.addListener((RegisterCapabilitiesEvent event) -> event.registerBlockEntity(BlockNetCapabilities.CONFIGURABLE, BLOCK_ENTITY.get(),
+                (blockEntity, part) -> part.equals(DemoBlockEntity.LAMP) ? blockEntity.lamp : null));
     }
 
     public static ResourceLocation id(String path) {

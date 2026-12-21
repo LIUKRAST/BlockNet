@@ -127,6 +127,24 @@ public class ScrollList extends AbstractContainerWidget {
     }
 
     /**
+     * Returns the height of all the elements, with the gaps, as they are shown now.
+     *
+     * @return the height of the content, which can be more than the height of the list
+     */
+    public int getContentHeight() {
+        return contentHeight;
+    }
+
+    @Override
+    public void setHeight(int height) {
+        if (height == this.height) return;
+        super.setHeight(height);
+        // The scroll bar is shown or hidden again
+        layoutNeeded = true;
+        update(0);
+    }
+
+    /**
      * Scrolls to a position.
      *
      * @param position the distance from the top

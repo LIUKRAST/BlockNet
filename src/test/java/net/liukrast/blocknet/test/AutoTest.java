@@ -1,5 +1,12 @@
 package net.liukrast.blocknet.test;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+import net.liukrast.blocknet.api.setting.BlockNetSetting;
+import net.liukrast.blocknet.api.setting.BlockNetSettings;
+import net.liukrast.blocknet.network.BlockNetNetworking;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.liukrast.blocknet.api.BlockNetScreens;
+import net.liukrast.blocknet.api.BlockNetTarget;
 import com.mojang.logging.LogUtils;
 import net.liukrast.blocknet.api.client.ScrollList;
 import net.liukrast.blocknet.api.client.row.SettingRow;
@@ -48,7 +55,8 @@ final class AutoTest {
     private static boolean worldRequested, measuring;
     private static long frameStart;
     private static int wait = 60, failures;
-    private static BlockPos demo, stress, gauge;
+    private static BlockPos demo, stress, gauge, far;
+    private static final AtomicBoolean remoteLinked = new AtomicBoolean(true);
 
     static void start() {
         NeoForge.EVENT_BUS.addListener(AutoTest::tick);
@@ -88,16 +96,19 @@ final class AutoTest {
         }
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private static void script() {
         step(() -> {
             demo = MC.player.blockPosition().offset(2, 0, 0);
             stress = MC.player.blockPosition().offset(0, 0, 2);
             gauge = MC.player.blockPosition().offset(-2, 0, 0);
+            far = MC.player.blockPosition().offset(40, 0, 0);
             var server = MC.getSingleplayerServer();
             server.execute(() -> {
                 server.overworld().setBlockAndUpdate(demo, DemoBlocks.DEMO.get().defaultBlockState());
                 server.overworld().setBlockAndUpdate(stress, DemoBlocks.STRESS.get().defaultBlockState());
                 server.overworld().setBlockAndUpdate(gauge, DemoBlocks.GAUGE.get().defaultBlockState());
+                server.overworld().setBlockAndUpdate(far, DemoBlocks.DEMO.get().defaultBlockState());
                 server.getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND, BlockNetItems.WRENCH.toStack());
             });
         });
@@ -179,12 +190,16 @@ final class AutoTest {
                 var be = (DemoBlockEntity) MC.getSingleplayerServer().overworld().getBlockEntity(demo);
                 be.open = false;
             });
-            click("Slam", 0);
         });
-        step(() -> click("Vanilla", 0));
         step(() -> {
-            check("denied closes the screen", MC.screen == null, true);
-            check("denied change not saved", server("animation"), DemoBlockEntity.Animation.SLAM);
+            check("losing the permission closes the screen", MC.screen == null, true);
+            // A change for a screen the server didn't open is refused
+            var setting = ((DemoBlockEntity) MC.level.getBlockEntity(demo)).getSettings().get("animation");
+            PacketDistributor.sendToServer(new BlockNetNetworking.Update(12345, "animation",
+                    BlockNetSettings.<Object>encode("animation", (BlockNetSetting<Object>) setting, DemoBlockEntity.Animation.VANILLA, MC.level.registryAccess()).orElseThrow(), 1));
+        });
+        step(() -> {
+            check("change without a screen not saved", server("animation"), DemoBlockEntity.Animation.SLAM);
             use(stress);
         });
         step(() -> measuring = true);
@@ -209,6 +224,31 @@ final class AutoTest {
         });
         step(() -> {
             check("footer button closes", MC.screen == null, true);
+            check("closing forgets the screen on the server", serverOpen(), null);
+            boolean[] opened = new boolean[2];
+            onServer(() -> {
+                var player = MC.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                var lamp = BlockNetTarget.of(far, DemoBlockEntity.LAMP);
+                opened[0] = BlockNetScreens.open(player, lamp);
+                opened[1] = BlockNetScreens.open(player, lamp, (p, settings) -> remoteLinked.get());
+            });
+            check("far part out of reach", opened[0], false);
+            check("far part opened from remote", opened[1], true);
+        });
+        step(() -> {
+            check("part screen opened", MC.screen instanceof BlockNetScreen && MC.screen.getTitle().getString().equals("Demo Lamp"), true);
+            check("part shows only its settings", row("Manual") == null && row("Glowing") != null, true);
+            shot("10_remote_part");
+            click("Glowing", 0);
+        });
+        step(() -> {
+            check("part setting saved", lamp(far, "glowing"), true);
+            check("block settings untouched", farSetting("manual"), true);
+            remoteLinked.set(false);
+        });
+        step(() -> {
+            check("lost remote access closes the screen", MC.screen == null, true);
+            check("lost remote access forgets the screen", serverOpen(), null);
             MC.options.guiScale().set(0);
             MC.getWindow().setWindowed(640, 480);
         });
@@ -235,6 +275,24 @@ final class AutoTest {
     private static Object server(String key) {
         Object[] result = new Object[1];
         onServer(() -> result[0] = ((DemoBlockEntity) MC.getSingleplayerServer().overworld().getBlockEntity(demo)).getSettings().get(key).get());
+        return result[0];
+    }
+
+    private static Object lamp(BlockPos pos, String key) {
+        Object[] result = new Object[1];
+        onServer(() -> result[0] = ((DemoBlockEntity) MC.getSingleplayerServer().overworld().getBlockEntity(pos)).lamp.getSettings().get(key).get());
+        return result[0];
+    }
+
+    private static Object farSetting(String key) {
+        Object[] result = new Object[1];
+        onServer(() -> result[0] = ((DemoBlockEntity) MC.getSingleplayerServer().overworld().getBlockEntity(far)).getSettings().get(key).get());
+        return result[0];
+    }
+
+    private static Object serverOpen() {
+        Object[] result = new Object[1];
+        onServer(() -> result[0] = BlockNetScreens.getOpen(MC.getSingleplayerServer().getPlayerList().getPlayers().getFirst()));
         return result[0];
     }
 

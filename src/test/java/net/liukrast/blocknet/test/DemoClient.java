@@ -36,8 +36,8 @@ public class DemoClient {
             case VANILLA -> BlockNetIcon.block(Blocks.GRASS_BLOCK::defaultBlockState);
             case SLAM -> BlockNetIcon.block(Blocks.ANVIL::defaultBlockState);
         });
-        event.registerMenu(DemoBlocks.BLOCK_ENTITY.get(), blockEntity ->
-                blockEntity.getBlockState().is(DemoBlocks.GAUGE) ? new GaugeMenu() : null);
+        event.registerMenu(DemoBlocks.BLOCK_ENTITY.get(), (blockEntity, configurable) ->
+                configurable == blockEntity && blockEntity.getBlockState().is(DemoBlocks.GAUGE) ? new GaugeMenu() : null);
         event.registerEnumIcons(DemoBlockEntity.Material.class, value -> BlockNetIcon.item(() -> materialItem(value)));
     }
 

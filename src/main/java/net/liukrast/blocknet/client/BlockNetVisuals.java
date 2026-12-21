@@ -20,6 +20,7 @@ import net.liukrast.blocknet.api.setting.LabeledEnum;
 import net.liukrast.blocknet.api.setting.NumberSetting;
 import net.liukrast.blocknet.api.setting.SettingCategory;
 import net.liukrast.blocknet.api.setting.SettingType;
+import net.liukrast.blocknet.api.BlockNetConfigurable;
 import net.liukrast.blocknet.api.client.menu.BlockNetMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,7 +37,7 @@ public final class BlockNetVisuals {
     private static final Map<SettingType<?>, SettingRowFactory<?, ?>> ROWS = new HashMap<>();
     private static final Map<SettingCategory, BlockNetIcon> ICONS = new HashMap<>();
     private static final Map<Class<?>, Function<?, BlockNetIcon>> ENUM_ICONS = new HashMap<>();
-    private static final Map<BlockEntityType<?>, Function<?, ? extends BlockNetMenu>> MENUS = new HashMap<>();
+    private static final Map<BlockEntityType<?>, BlockNetMenu.Factory<?>> MENUS = new HashMap<>();
 
     private BlockNetVisuals() {}
 
@@ -75,16 +76,16 @@ public final class BlockNetVisuals {
         ENUM_ICONS.put(type, icons);
     }
 
-    public static <T extends BlockEntity> void registerMenu(BlockEntityType<T> type, Function<? super T, ? extends BlockNetMenu> factory) {
+    public static <T extends BlockEntity> void registerMenu(BlockEntityType<T> type, BlockNetMenu.Factory<? super T> factory) {
         if (MENUS.putIfAbsent(type, factory) != null) throw new IllegalStateException("Block entity type " + type + " already has a menu");
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static @Nullable BlockNetMenu createMenu(BlockEntity blockEntity) {
-        Function factory = MENUS.get(blockEntity.getType());
+    static @Nullable BlockNetMenu createMenu(BlockEntity blockEntity, BlockNetConfigurable configurable) {
+        BlockNetMenu.Factory factory = MENUS.get(blockEntity.getType());
         if (factory == null) return null;
         try {
-            return (BlockNetMenu) factory.apply(blockEntity);
+            return factory.create(blockEntity, configurable);
         } catch (RuntimeException e) {
             BlockNetConstants.LOGGER.error("Can't create the menu of {}", blockEntity.getType(), e);
             return null;

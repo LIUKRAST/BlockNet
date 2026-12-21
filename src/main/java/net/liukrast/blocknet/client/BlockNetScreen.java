@@ -1,5 +1,7 @@
 package net.liukrast.blocknet.client;
 
+import net.liukrast.blocknet.api.BlockNetConfigurable;
+import net.liukrast.blocknet.api.BlockNetTarget;
 import net.liukrast.blocknet.BlockNetConstants;
 import net.liukrast.blocknet.api.client.BlockNetIcon;
 import net.liukrast.blocknet.api.client.BlockNetIcons;
@@ -96,20 +98,10 @@ public class BlockNetScreen extends Screen {
             }
         }
 
-        int panelWidth = Math.min(layout.maxWidth(), width - SCREEN_MARGIN * 2);
-        int panelHeight = Math.min(layout.maxHeight(), height - SCREEN_MARGIN * 2);
-        int x = (width - panelWidth) / 2, y = (height - panelHeight) / 2;
-        boolean hasButtons = !leftButtons.isEmpty() || !rightButtons.isEmpty();
-        int footerHeight = hasButtons ? Math.max(layout.footer().height(), DEFAULT_FOOTER) : layout.footer().height();
-        int headerHeight = Math.min(layout.header(), panelHeight);
-        footerHeight = Math.min(footerHeight, panelHeight - headerHeight);
-        panel = new ScreenRectangle(x, y, panelWidth, panelHeight);
-        header = new ScreenRectangle(x, y, panelWidth, headerHeight);
-        footer = new ScreenRectangle(x, y + panelHeight - footerHeight, panelWidth, footerHeight);
-        body = new ScreenRectangle(x, header.bottom(), panelWidth, footer.top() - header.bottom());
-        BlockNetLayout.Insets padding = layout.padding();
-        content = new ScreenRectangle(body.left() + padding.left(), body.top() + padding.top(),
-                Math.max(0, body.width() - padding.left() - padding.right()), Math.max(0, body.height() - padding.top() - padding.bottom()));
+        int panelWidth = Math.min(layout.width(), width - SCREEN_MARGIN * 2);
+        int maxHeight = Math.min(layout.maxHeight(), height - SCREEN_MARGIN * 2);
+        // Laid out at the highest size first, then made smaller to fit the settings
+        placeAreas(layout, panelWidth, maxHeight);
 
         boolean sidebar = session.hasSidebar();
         BlockNetLayout.Tabs tabLayout = layout.tabs();
@@ -123,7 +115,26 @@ public class BlockNetScreen extends Screen {
             tabList.setEntries(createTabs());
         }
         list = addRenderableWidget(new ScrollList(listX, content.top(), content.right() - listX, content.height(), 2));
-        select(tabs.containsKey(selected) ? selected : null);
+        SettingCategory wanted = tabs.containsKey(selected) ? selected : null;
+        // The overview has all the settings: measured on it, the panel keeps its size when the tab changes
+        select(null);
+        int contentHeight = Math.max(list.getContentHeight(), tabList != null ? tabList.getContentHeight() : 0);
+        int panelHeight = Math.clamp(panel.height() - content.height() + contentHeight, Math.min(layout.minHeight(), maxHeight), maxHeight);
+        if (panelHeight != panel.height()) {
+            placeAreas(layout, panelWidth, panelHeight);
+            if (tabList != null) {
+                tabList.setY(content.top());
+                tabList.setHeight(content.height());
+            }
+            list.setY(content.top());
+            list.setHeight(content.height());
+        }
+        if (wanted != null) {
+            selected = wanted;
+            markSelectedTab();
+            createRows(Map.copyOf(rows));
+            list.setEntries(entries);
+        }
         placeFooterButtons(layout.footer());
 
         if (menu != null) {
@@ -133,6 +144,24 @@ public class BlockNetScreen extends Screen {
                 BlockNetConstants.LOGGER.error("Menu failed to add its widgets", e);
             }
         }
+    }
+
+    /**
+     * Places the panel in the middle of the window and splits it in header, body and footer.
+     */
+    private void placeAreas(BlockNetLayout layout, int panelWidth, int panelHeight) {
+        int x = (width - panelWidth) / 2, y = (height - panelHeight) / 2;
+        boolean hasButtons = !leftButtons.isEmpty() || !rightButtons.isEmpty();
+        int footerHeight = hasButtons ? Math.max(layout.footer().height(), DEFAULT_FOOTER) : layout.footer().height();
+        int headerHeight = Math.min(layout.header(), panelHeight);
+        footerHeight = Math.min(footerHeight, panelHeight - headerHeight);
+        panel = new ScreenRectangle(x, y, panelWidth, panelHeight);
+        header = new ScreenRectangle(x, y, panelWidth, headerHeight);
+        footer = new ScreenRectangle(x, y + panelHeight - footerHeight, panelWidth, footerHeight);
+        body = new ScreenRectangle(x, header.bottom(), panelWidth, footer.top() - header.bottom());
+        BlockNetLayout.Insets padding = layout.padding();
+        content = new ScreenRectangle(body.left() + padding.left(), body.top() + padding.top(),
+                Math.max(0, body.width() - padding.left() - padding.right()), Math.max(0, body.height() - padding.top() - padding.bottom()));
     }
 
     private BlockNetIconButton addFooterButton(MenuFooter.Side side, Component name, BlockNetIcon icon, Runnable onPress) {
@@ -256,6 +285,7 @@ public class BlockNetScreen extends Screen {
     @Override
     public void removed() {
         if (menu != null) menu.onClose(context);
+        session.closed();
         super.removed();
     }
 
@@ -359,6 +389,16 @@ public class BlockNetScreen extends Screen {
         @Override
         public BlockEntity blockEntity() {
             return session.blockEntity();
+        }
+
+        @Override
+        public BlockNetTarget target() {
+            return session.target();
+        }
+
+        @Override
+        public BlockNetConfigurable configurable() {
+            return session.configurable();
         }
 
         @Override
