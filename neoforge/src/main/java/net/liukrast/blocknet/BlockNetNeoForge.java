@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -20,6 +21,9 @@ public class BlockNetNeoForge {
         NeoForgePlatformHelper.ITEMS.register(bus);
         bus.addListener(BlockNetNeoForge::registerPayloads);
         bus.addListener(BlockNetDatagen::gatherData);
+        bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey().equals(BlockNetItems.TAB)) event.accept(BlockNetItems.WRENCH.get());
+        });
         NeoForge.EVENT_BUS.addListener(BlockNetNeoForge::useItemOn);
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) BlockNetNetworking.tick(player);

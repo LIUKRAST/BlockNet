@@ -1,6 +1,14 @@
 package net.liukrast.blocknet.test;
 
 import net.liukrast.blocknet.api.setting.*;
+import net.liukrast.blocknet.registry.BlockNetItems;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.*;
@@ -19,7 +27,8 @@ public final class SettingsGameTests {
             "cleans_numbers", SettingsGameTests::cleansNumbers,
             "refuses_bad_values", SettingsGameTests::refusesBadValues,
             "uses_bound_values", SettingsGameTests::usesBoundValues,
-            "hides_values", SettingsGameTests::hidesValues);
+            "hides_values", SettingsGameTests::hidesValues,
+            "crafts_wrench", SettingsGameTests::craftsWrench);
 
     private SettingsGameTests() {}
 
@@ -104,6 +113,22 @@ public final class SettingsGameTests {
         check(helper, be.getSettings().applyFromClient(guest, "key", StringTag.valueOf("stolen"), registries), false);
         check(helper, be.getSettings().applyFromClient(guest, "key", StringTag.valueOf(KeySetting.NONE), registries), true);
         check(helper, be.getUpdateTag(registries).keySet(), java.util.Set.of("PrimaryColor"));
+        helper.succeed();
+    }
+
+    private static ItemStack craft(GameTestHelper helper, Item handle) {
+        ItemStack iron = new ItemStack(Items.IRON_INGOT), empty = ItemStack.EMPTY;
+        CraftingInput input = CraftingInput.of(3, 3, List.of(iron, empty, iron, empty, iron, empty, empty, new ItemStack(handle), empty));
+        var level = helper.getLevel();
+        return level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+    }
+
+    private static void craftsWrench(GameTestHelper helper) {
+        check(helper, craft(helper, Items.STICK).getItem(), BlockNetItems.WRENCH.get());
+        check(helper, craft(helper, Items.IRON_INGOT).isEmpty(), true);
+        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(BlockNetItems.TAB);
+        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess()));
+        check(helper, tab.contains(new ItemStack(BlockNetItems.WRENCH.get())), true);
         helper.succeed();
     }
 }
