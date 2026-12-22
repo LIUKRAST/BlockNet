@@ -1,0 +1,33 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    neoFormVersion = neo_form_version
+}
+
+// Written by the "data" run of the neoforge project
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
+// The demo mod needs a loader: it is compiled only by the fabric and neoforge projects
+sourceSets.test {
+    java.srcDirs = []
+    resources.srcDirs = []
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    sourceSets.main.java.sourceDirectories.each { commonJava it }
+    sourceSets.main.resources.sourceDirectories.each { commonResources it }
+}

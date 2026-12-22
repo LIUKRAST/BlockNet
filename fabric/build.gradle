@@ -1,0 +1,59 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.fabricmc.fabric-loom'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+}
+
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.runtimeClasspath
+}
+
+loom {
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        blocknet_test {
+            sourceSet sourceSets.test
+        }
+    }
+    runs {
+        client {
+            client()
+            configName = 'Fabric Client'
+            ideConfigGenerated true
+            runDir 'run'
+            programArgs '--username=dih'
+        }
+        server {
+            server()
+            configName = 'Fabric Server'
+            ideConfigGenerated true
+            runDir 'run'
+        }
+        // With the demo mod of common/src/test
+        gameTestServer {
+            server()
+            configName = 'Fabric GameTestServer'
+            ideConfigGenerated true
+            source sourceSets.test
+            runDir 'build/gametest'
+            vmArg '-Dfabric-api.gametest'
+        }
+        demoClient {
+            client()
+            configName = 'Fabric DemoClient'
+            ideConfigGenerated true
+            source sourceSets.test
+            runDir 'run'
+            programArgs '--username=dih'
+            if (project.hasProperty('blocknetAutoTest')) vmArg '-Dblocknet.autoTest=true'
+        }
+    }
+}

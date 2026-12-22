@@ -1,0 +1,54 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+        blocknet_test {
+            sourceSet(sourceSets.test)
+        }
+    }
+
+    addModdingDependenciesTo(sourceSets.test)
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+            ideName = "NeoForge ${it.name.capitalize()}"
+        }
+        client {
+            client()
+            programArgument '--username=dih'
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', rootProject.file('common/src/generated/resources/').absolutePath,
+                    '--existing', rootProject.file('common/src/main/resources/').absolutePath
+        }
+        [client, server, data].each { it.loadedMods = [mods.named(mod_id).get()] }
+
+        // With the demo mod of common/src/test
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.test
+        }
+        demoClient {
+            client()
+            sourceSet = sourceSets.test
+            programArgument '--username=dih'
+            if (project.hasProperty('blocknetAutoTest')) systemProperty 'blocknet.autoTest', 'true'
+        }
+    }
+}

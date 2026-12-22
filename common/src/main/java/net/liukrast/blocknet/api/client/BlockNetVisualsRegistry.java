@@ -1,0 +1,67 @@
+package net.liukrast.blocknet.api.client;
+
+import net.liukrast.blocknet.api.client.menu.BlockNetMenu;
+import net.liukrast.blocknet.api.setting.BlockNetSetting;
+import net.liukrast.blocknet.api.setting.LabeledEnum;
+import net.liukrast.blocknet.api.setting.SettingCategory;
+import net.liukrast.blocknet.api.setting.SettingType;
+import net.liukrast.blocknet.client.BlockNetVisuals;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import java.util.function.Function;
+
+/**
+ * Registers rows, menus and icons, only on the client. It is the same on every loader:
+ * <ul>
+ *     <li>on NeoForge it is the event {@code RegisterBlockNetVisualsEvent}, fired on the mod bus;</li>
+ *     <li>on Fabric it is given to {@code RegisterBlockNetVisualsCallback.EVENT}.</li>
+ * </ul>
+ */
+public interface BlockNetVisualsRegistry {
+    /**
+     * Registers the row of a setting type.
+     *
+     * @param type    the type
+     * @param factory creates the row
+     * @param <T>     the type of the value
+     * @param <S>     the setting class
+     */
+    default <T, S extends BlockNetSetting<T>> void registerRow(SettingType<S> type, SettingRowFactory<T, S> factory) {
+        BlockNetVisuals.registerRow(type, factory);
+    }
+
+    /**
+     * Registers the menu of a block entity type: footer buttons, extra widgets and custom drawing on its settings screen.
+     * It is used for the parts of the block entity too: the factory gets the settings that are opened.
+     *
+     * @param type    the block entity type
+     * @param factory creates a menu each time the screen opens, or returns {@code null} for none
+     * @param <T>     the block entity class
+     */
+    default <T extends BlockEntity> void registerMenu(BlockEntityType<T> type, BlockNetMenu.Factory<? super T> factory) {
+        BlockNetVisuals.registerMenu(type, factory);
+    }
+
+    /**
+     * Shows the enum settings of an enum as a row of icons, one for each value, instead of a menu.
+     * The name of each value becomes the tooltip of its icon.
+     *
+     * @param type  the enum
+     * @param icons returns the icon of a value
+     * @param <E>   the enum
+     */
+    default <E extends Enum<E> & LabeledEnum> void registerEnumIcons(Class<E> type, Function<? super E, BlockNetIcon> icons) {
+        BlockNetVisuals.registerEnumIcons(type, icons);
+    }
+
+    /**
+     * Registers the icon of a tab. The icon can draw anything, like a 3D model.
+     *
+     * @param category the tab
+     * @param icon     the icon
+     */
+    default void registerIcon(SettingCategory category, BlockNetIcon icon) {
+        BlockNetVisuals.registerIcon(category, icon);
+    }
+}

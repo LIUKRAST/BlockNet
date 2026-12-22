@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "blocknet_test:saves_and_loads",
+  "environment": "minecraft:default",
+  "structure": "blocknet_test:empty",
+  "max_ticks": 100
+}

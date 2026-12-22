@@ -1,0 +1,116 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sponge'
+                url = 'https://repo.spongepowered.org/repository/maven-public'
+            }
+        }
+        filter { includeGroupAndSubgroups('org.spongepowered') }
+    }
+    maven {
+        name = 'LiukRast'
+        url = 'https://maven.liukrast.net'
+    }
+}
+
+// The three projects are the same mod: only one of them can be on a classpath
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations."$variant".outgoing {
+        capability("$group:${project.name}:$version")
+        capability("$group:${base.archivesName.get()}:$version")
+        capability("$group:$mod_id:$version")
+    }
+    publishing.publications.configureEach {
+        suppressPomMetadataWarningsFor(variant)
+    }
+}
+
+dependencies {
+    compileOnlyApi 'org.jetbrains:annotations:26.0.2'
+}
+
+tasks.named('sourcesJar', Jar) {
+    exclude '.cache'
+}
+
+// src/test is a demo mod with game tests, not JUnit tests
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
+}
+
+jar {
+    manifest {
+        attributes(['Specification-Title'   : mod_name,
+                    'Specification-Vendor'  : mod_authors,
+                    'Specification-Version' : project.version,
+                    'Implementation-Title'  : project.name,
+                    'Implementation-Version': project.version,
+                    'Implementation-Vendor' : mod_authors,
+                    'Built-On-Minecraft'    : minecraft_version])
+    }
+}
+
+def expandProps = [
+        'mod_id'                        : mod_id,
+        'mod_name'                      : mod_name,
+        'mod_license'                   : mod_license,
+        'mod_version'                   : mod_version,
+        'mod_authors'                   : mod_authors,
+        'mod_description'               : mod_description,
+        'mod_git'                       : mod_git,
+        'mod_url'                       : mod_url,
+        'java_version'                  : java_version,
+        'minecraft_version_range'       : minecraft_version_range,
+        'neoforge_version'              : neoforge_version,
+        'neoforge_loader_version_range' : neoforge_loader_version_range,
+        'fabric_version'                : fabric_version,
+        'fabric_loader_version'         : fabric_loader_version,
+        'fabric_minecraft_version_range': fabric_minecraft_version_range
+]
+
+tasks.withType(ProcessResources).configureEach {
+    // Written by the data generator
+    exclude '.cache'
+    inputs.properties(expandProps)
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+        expand expandProps
+    }
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+            artifactId = "${mod_id}-${project.name}-${minecraft_version}"
+        }
+    }
+    repositories {
+        maven {
+            url = uri("${rootProject.projectDir}/repo")
+        }
+    }
+}

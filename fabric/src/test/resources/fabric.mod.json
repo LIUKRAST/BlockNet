@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "blocknet_test",
+  "version": "1",
+  "name": "BlockNet Demo",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.liukrast.blocknet.test.DemoFabric"],
+    "client": ["net.liukrast.blocknet.test.DemoFabricClient"]
+  },
+  "depends": {
+    "blocknet": "*"
+  }
+}
