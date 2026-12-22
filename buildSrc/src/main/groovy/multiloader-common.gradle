@@ -37,10 +37,10 @@ repositories {
     }
 }
 
-// The three projects are the same mod: only one of them can be on a classpath
+// The three projects are the same mod: only one of them can be on a classpath.
+// Not "$group:${project.name}", like net.liukrast:common: it would clash with the other multiloader mods of the group
 ['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
     configurations."$variant".outgoing {
-        capability("$group:${project.name}:$version")
         capability("$group:${base.archivesName.get()}:$version")
         capability("$group:$mod_id:$version")
     }
