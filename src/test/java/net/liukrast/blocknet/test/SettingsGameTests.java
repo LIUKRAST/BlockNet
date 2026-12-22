@@ -1,6 +1,15 @@
 package net.liukrast.blocknet.test;
 
 import net.liukrast.blocknet.api.setting.*;
+import net.liukrast.blocknet.registry.BlockNetItems;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -101,6 +110,23 @@ public class SettingsGameTests {
         check(helper, be.getSettings().applyFromClient(guest, "key", StringTag.valueOf("stolen"), registries), false);
         check(helper, be.getSettings().applyFromClient(guest, "key", StringTag.valueOf(KeySetting.NONE), registries), true);
         check(helper, be.getUpdateTag(registries).getAllKeys(), java.util.Set.of("PrimaryColor"));
+        helper.succeed();
+    }
+
+    private static ItemStack craft(GameTestHelper helper, Item handle) {
+        ItemStack iron = new ItemStack(Items.IRON_INGOT), empty = ItemStack.EMPTY;
+        CraftingInput input = CraftingInput.of(3, 3, List.of(iron, empty, iron, empty, iron, empty, empty, new ItemStack(handle), empty));
+        var level = helper.getLevel();
+        return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).map(recipe -> recipe.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+    }
+
+    @GameTest(template = "empty")
+    public static void craftsWrench(GameTestHelper helper) {
+        check(helper, craft(helper, Items.STICK).getItem(), BlockNetItems.WRENCH.get());
+        check(helper, craft(helper, Items.IRON_INGOT).isEmpty(), true);
+        CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(CreativeModeTabs.TOOLS_AND_UTILITIES);
+        tab.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess()));
+        check(helper, tab.contains(new ItemStack(BlockNetItems.WRENCH.get())), true);
         helper.succeed();
     }
 }

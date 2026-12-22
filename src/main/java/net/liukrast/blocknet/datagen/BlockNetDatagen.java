@@ -4,6 +4,10 @@ import net.liukrast.blocknet.BlockNetConstants;
 import net.liukrast.blocknet.registry.BlockNetItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -24,6 +28,7 @@ public final class BlockNetDatagen {
         generator.addProvider(event.includeClient(), new ItemModels(output, helper));
         generator.addProvider(event.includeClient(), new English(output));
         generator.addProvider(event.includeServer(), new ItemTags(output, event.getLookupProvider(), helper));
+        generator.addProvider(event.includeServer(), new Recipes(output, event.getLookupProvider()));
     }
 
     private static class ItemModels extends ItemModelProvider {
@@ -62,6 +67,24 @@ public final class BlockNetDatagen {
         @Override
         protected void addTags(HolderLookup.Provider provider) {
             tag(Tags.Items.TOOLS_WRENCH).add(BlockNetItems.WRENCH.get());
+        }
+    }
+
+    private static class Recipes extends RecipeProvider {
+        Recipes(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+            super(output, lookup);
+        }
+
+        @Override
+        protected void buildRecipes(RecipeOutput output) {
+            ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, BlockNetItems.WRENCH)
+                    .define('I', Tags.Items.INGOTS_IRON)
+                    .define('S', Tags.Items.RODS_WOODEN)
+                    .pattern("I I")
+                    .pattern(" I ")
+                    .pattern(" S ")
+                    .unlockedBy("has_iron_ingot", has(Tags.Items.INGOTS_IRON))
+                    .save(output);
         }
     }
 }
