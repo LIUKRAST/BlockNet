@@ -2,7 +2,7 @@ package net.liukrast.blocknet.api.client;
 
 import net.liukrast.blocknet.client.GuiModels;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -90,7 +90,7 @@ public interface BlockNetIcon {
      * @return the icon
      */
     static BlockNetIcon sheet(Identifier texture, int textureSize, int column, int row) {
-        return (graphics, context) -> graphics.blit(RenderPipelines.GUI_TEXTURED, texture, context.x(), context.y(),
+        return (graphics, context) -> graphics.blit(GuiPipeline.TEXTURED, texture, context.x(), context.y(),
                 column * SIZE, row * SIZE, context.size(), context.size(), SIZE, SIZE, textureSize, textureSize);
     }
 
@@ -101,7 +101,7 @@ public interface BlockNetIcon {
      * @return the icon
      */
     static BlockNetIcon sprite(Identifier sprite) {
-        return (graphics, context) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, context.x(), context.y(), context.size(), context.size());
+        return (graphics, context) -> graphics.blitSprite(GuiPipeline.TEXTURED, sprite, context.x(), context.y(), context.size(), context.size());
     }
 
     /**

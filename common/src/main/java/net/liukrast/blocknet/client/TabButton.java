@@ -32,16 +32,16 @@ class TabButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         var sprites = selected ? BlockNetSprites.TAB_SELECTED : BlockNetSprites.TAB;
-        String sprite = sprites.get(active, isHoveredOrFocused());
+        String sprite = sprites.get(active, isHovered()||isFocused());
         BlockNetSprites.draw(graphics, sprite, getX(), getY(), width, height);
-        BlockNetSprites.withContentOffset(graphics, sprite, () -> renderContent(graphics, partialTick));
+        BlockNetSprites.withContentOffset(graphics, sprite, () -> renderContent(graphics, graphics.partialTicks()));
     }
 
     private void renderContent(GuiGraphicsExtractor graphics, float partialTick) {
         icon.render(graphics, new BlockNetIcon.Context(getX() + layout.iconX(), getY() + (height - BlockNetIcon.SIZE) / 2, BlockNetIcon.SIZE,
-                partialTick, isHoveredOrFocused(), selected, active));
+                partialTick, isHovered()||isFocused(), selected, active));
         if (modName == null) {
             text(graphics, message, getY() + (height - 9) / 2 + 1, selected ? BlockNetTheme.current().textSelected() : BlockNetTheme.current().text());
         } else {

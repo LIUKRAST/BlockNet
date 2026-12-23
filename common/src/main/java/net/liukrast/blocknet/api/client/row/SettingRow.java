@@ -97,12 +97,12 @@ public abstract class SettingRow<T> extends AbstractContainerWidget implements R
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         BlockNetSprites.draw(graphics, BlockNetSprites.ROW, getX(), getY(), width, height);
         boolean editable = context.editable();
         for (AbstractWidget child : children) {
             child.active = editable;
-            child.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            child.extractRenderState(graphics);
         }
     }
 

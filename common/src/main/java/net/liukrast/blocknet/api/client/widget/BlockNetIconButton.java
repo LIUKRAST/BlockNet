@@ -2,11 +2,11 @@ package net.liukrast.blocknet.api.client.widget;
 
 import net.liukrast.blocknet.api.client.BlockNetIcon;
 import net.liukrast.blocknet.client.BlockNetSprites;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -60,13 +60,13 @@ public class BlockNetIconButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         var sprites = selected ? BlockNetSprites.BUTTON_SELECTED : BlockNetSprites.BUTTON;
-        boolean hovered = isHoveredOrFocused();
+        boolean hovered = isHovered()||isFocused();
         int size = Math.max(0, Math.min(width, height) - iconMargin * 2);
         BlockNetSprites.drawWithContent(graphics, sprites.get(active, hovered), getX(), getY(), width, height,
                 () -> icon.render(graphics, new BlockNetIcon.Context(getX() + (width - size) / 2, getY() + (height - size) / 2, size,
-                        partialTick, hovered, selected, active)));
+                        graphics.partialTicks(), hovered, selected, active)));
     }
 
     @Override

@@ -156,13 +156,13 @@ public class ColorRow extends SettingRow<Integer> {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         var font = Minecraft.getInstance().font;
         int titleX = getX() + PADDING, titleY = getY() + (TITLE_LINE - 8) / 2 + 1;
         graphics.text(font, title, titleX, titleY,
                 context.editable() ? BlockNetTheme.current().text() : BlockNetTheme.current().textDisabled());
-        boolean overTitle = mouseX >= titleX && mouseX < titleX + font.width(title) && mouseY >= titleY && mouseY < titleY + 9;
-        if (overTitle && titleTooltip != null) graphics.setTooltipForNextFrame(font.split(titleTooltip, 200), mouseX, mouseY);
+        boolean overTitle = graphics.mouseX() >= titleX && graphics.mouseX() < titleX + font.width(title) && graphics.mouseY() >= titleY && graphics.mouseY() < titleY + 9;
+        if (overTitle && titleTooltip != null) graphics.setTooltipForNextFrame(font.split(titleTooltip, 200), graphics.mouseX(), graphics.mouseY());
     }
 }

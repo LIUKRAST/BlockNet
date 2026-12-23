@@ -34,9 +34,9 @@ public class BlockNetSwitch extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         var sprites = on ? BlockNetSprites.SWITCH_ON : BlockNetSprites.SWITCH_OFF;
-        BlockNetSprites.draw(graphics, sprites.get(active, isHoveredOrFocused()), getX(), getY(), width, height);
+        BlockNetSprites.draw(graphics, sprites.get(active, isHovered()||isFocused()), getX(), getY(), width, height);
     }
 
     @Override

@@ -78,11 +78,11 @@ public class HoldButton extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (start >= 0 && !keyboard && !isHovered()) start = -1;
         handleCursor(graphics);
         float progress = progress();
-        String sprite = BlockNetSprites.BUTTON.get(active, isHoveredOrFocused());
+        String sprite = BlockNetSprites.BUTTON.get(active, isHovered()||isFocused());
         BlockNetSprites.draw(graphics, sprite, getX(), getY(), width, height);
         if (progress > 0) renderProgress(graphics, progress);
         BlockNetSprites.withContentOffset(graphics, sprite, () ->

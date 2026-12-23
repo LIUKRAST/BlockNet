@@ -2,6 +2,7 @@ package net.liukrast.blocknet.api.setting;
 
 import com.mojang.serialization.Codec;
 import net.liukrast.blocknet.BlockNetConstants;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 
@@ -18,7 +19,7 @@ public class ColorSetting extends BlockNetSetting<Integer> {
      * The colors of the 16 dyes, the presets used when none are given.
      */
     public static final List<Integer> DYE_COLORS = Arrays.stream(DyeColor.values())
-            .map(dye -> dye.getTextureDiffuseColor() & 0xFFFFFF).toList();
+            .map(dye -> CommonColors.TEXTURE_TINT_COLORS.pick(dye) & 0xFFFFFF).toList();
 
     private final List<Integer> presets;
 

@@ -3,7 +3,7 @@ package net.liukrast.blocknet.client;
 import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
@@ -87,7 +87,7 @@ public final class BlockNetSprites {
      * Draws a sprite multiplied by an ARGB color.
      */
     public static void draw(GuiGraphicsExtractor graphics, Identifier id, int x, int y, int width, int height, int color) {
-        if (width > 0 && height > 0) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id, x, y, width, height, color);
+        if (width > 0 && height > 0) graphics.blitSprite(GuiPipeline.TEXTURED, id, x, y, width, height, color);
     }
 
     /**

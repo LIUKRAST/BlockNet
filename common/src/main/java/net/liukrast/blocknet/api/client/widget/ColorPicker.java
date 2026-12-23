@@ -1,13 +1,12 @@
 package net.liukrast.blocknet.api.client.widget;
 
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.function.IntConsumer;
 
 /**
@@ -51,10 +50,10 @@ public class ColorPicker extends AbstractWidget {
     }
 
     private void moveToMouse(double mouseX, double mouseY) {
-        float vertical = (float) Mth.clamp((mouseY - getY()) / (height - 1), 0, 1);
+        float vertical = (float) Math.clamp((mouseY - getY()) / (height - 1), 0, 1);
         if (dragging == Part.HUE) hue = vertical;
         else {
-            saturation = (float) Mth.clamp((mouseX - getX()) / (squareWidth() - 1), 0, 1);
+            saturation = (float) Math.clamp((mouseX - getX()) / (squareWidth() - 1), 0, 1);
             brightness = 1 - vertical;
         }
         color = rgb(hue, saturation, brightness);
@@ -85,7 +84,7 @@ public class ColorPicker extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         int square = squareWidth();
         int hueX = getX() + square + GAP;
         handleCursor(graphics);

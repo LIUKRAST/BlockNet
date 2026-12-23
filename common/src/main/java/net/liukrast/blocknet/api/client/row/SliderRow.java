@@ -54,8 +54,8 @@ public class SliderRow<N extends Number> extends LabeledRow<N> {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         Font font = Minecraft.getInstance().font;
         graphics.text(font, text, getRight() - PADDING - font.width(text), getY() + (LINE_HEIGHT - 8) / 2,
                 context.editable() ? BlockNetTheme.current().text() : BlockNetTheme.current().textDisabled());

@@ -1,6 +1,5 @@
 package net.liukrast.blocknet.datagen;
 
-import net.liukrast.blocknet.BlockNetConstants;
 import net.liukrast.blocknet.registry.BlockNetItems;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -9,7 +8,6 @@ import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.MultiRegistryBootstrap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -22,6 +20,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -30,15 +29,17 @@ public final class BlockNetDatagen {
     private BlockNetDatagen() {}
 
     public static void gatherData(GatherDataEvent.Client event) {
-        event.createProvider(Models::new);
-        event.createProvider(English::new);
-        event.createProvider(ItemTags::new);
-        event.getDefaultPackGenerator().createReloadableRegistryObjects(new RegistrySetBuilder().add(new RecipeBootstrap()));
+        event.addProvider(Models::new);
+        event.addProvider(English::new);
+        event.addProvider(ItemTags::new);
+    }
+    public static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
+        event.add(new RecipeBootstrap());
     }
 
     private static class Models extends ModelProvider {
         Models(PackOutput output) {
-            super(output, BlockNetConstants.MOD_ID);
+            super(output);
         }
 
         @Override
@@ -49,7 +50,7 @@ public final class BlockNetDatagen {
 
     private static class English extends LanguageProvider {
         English(PackOutput output) {
-            super(output, BlockNetConstants.MOD_ID, "en_us");
+            super(output, "en_us");
         }
 
         @Override
@@ -66,7 +67,7 @@ public final class BlockNetDatagen {
 
     private static class ItemTags extends ItemTagsProvider {
         ItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
-            super(output, lookup, BlockNetConstants.MOD_ID);
+            super(output, lookup);
         }
 
         @Override
