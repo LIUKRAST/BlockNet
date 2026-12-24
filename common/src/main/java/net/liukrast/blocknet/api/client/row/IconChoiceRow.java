@@ -125,7 +125,7 @@ public class IconChoiceRow<T> extends SettingRow<T> {
         int titleX = getX() + (width - titleWidth) / 2, titleY = getY() + PADDING;
         graphics.text(font, title, titleX, titleY,
                 context.editable() ? BlockNetTheme.current().text() : BlockNetTheme.current().textDisabled());
-        boolean overTitle = graphics.mouseX() >= titleX && graphics.mouseY() < titleX + titleWidth && graphics.mouseY() >= titleY && graphics.mouseY() < titleY + TITLE_HEIGHT;
+        boolean overTitle = graphics.mouseX() >= titleX && graphics.mouseX() < titleX + titleWidth && graphics.mouseY() >= titleY && graphics.mouseY() < titleY + TITLE_HEIGHT;
         if (overTitle && titleTooltip != null) graphics.setTooltipForNextFrame(font.split(titleTooltip, 200), graphics.mouseX(), graphics.mouseY());
     }
 
@@ -152,7 +152,7 @@ public class IconChoiceRow<T> extends SettingRow<T> {
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean enabled = active && canMove();
-            String button = BlockNetSprites.BUTTON.get(enabled, enabled && isHovered()||isFocused());
+            String button = BlockNetSprites.BUTTON.get(enabled, enabled && (isHovered()||isFocused()));
             BlockNetSprites.draw(graphics, button, getX(), getY(), width, height);
             BlockNetSprites.withContentOffset(graphics, button, () ->
                     BlockNetSprites.draw(graphics, BlockNetTheme.current().sprite(sprite), getX() + (width - ARROW) / 2, getY() + (height - ARROW) / 2,

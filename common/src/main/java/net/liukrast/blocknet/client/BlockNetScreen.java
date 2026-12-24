@@ -295,7 +295,7 @@ public class BlockNetScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         BlockNetThemes.with(theme, () -> {
             super.extractRenderState(graphics);
-            if (menu != null) menu.renderForeground(graphics, context, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+            if (menu != null) menu.renderForeground(graphics, context);
         });
     }
 

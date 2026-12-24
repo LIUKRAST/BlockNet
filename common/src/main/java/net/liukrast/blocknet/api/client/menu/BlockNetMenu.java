@@ -66,11 +66,8 @@ public interface BlockNetMenu {
      *
      * @param graphics    the graphics
      * @param context     the screen
-     * @param mouseX      the mouse position
-     * @param mouseY      the mouse position
-     * @param partialTick the partial tick
      */
-    default void renderForeground(GuiGraphicsExtractor graphics, MenuContext context, int mouseX, int mouseY, float partialTick) {}
+    default void renderForeground(GuiGraphicsExtractor graphics, MenuContext context) {}
 
     /**
      * Called each client tick while the screen is open.
