@@ -12,8 +12,8 @@ public class DemoFabricClient implements ClientModInitializer {
         if (!DemoClient.AUTO_TEST) return;
         ClientTickEvents.END_CLIENT_TICK.register(client -> AutoTest.tick());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, partialTick) -> AutoTest.frameStarted());
-            ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, partialTick) -> AutoTest.frameEnded());
+            ScreenEvents.beforeExtract(screen).register((s, graphics) -> AutoTest.frameStarted());
+            ScreenEvents.afterExtract(screen).register((s, graphics) -> AutoTest.frameEnded());
         });
     }
 }

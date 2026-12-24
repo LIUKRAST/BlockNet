@@ -41,7 +41,7 @@ class SectionTitle extends AbstractWidget implements ResizableEntry {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         var font = Minecraft.getInstance().font;
         BlockNetTheme theme = BlockNetTheme.current();
         int top = getY() + (first ? 0 : layout.marginTop()), height = layout.height();
@@ -49,7 +49,7 @@ class SectionTitle extends AbstractWidget implements ResizableEntry {
         if (sprite != null) BlockNetSprites.draw(graphics, sprite, getX(), top, width, height);
         Runnable content = () -> {
             icon.render(graphics, new BlockNetIcon.Context(getX() + layout.iconX(), top + (height - BlockNetIcon.SIZE) / 2, BlockNetIcon.SIZE,
-                    partialTick, false, false, true));
+                    graphics.partialTicks(), false, false, true));
             int textX = getX() + layout.textX(), textY = top + (height - 8) / 2;
             graphics.text(font, getMessage(), textX, textY, theme.text(), false);
             int end = textX + font.width(getMessage());

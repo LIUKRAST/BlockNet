@@ -1,13 +1,12 @@
 package net.liukrast.blocknet.api.client.widget;
 
 import net.liukrast.blocknet.client.BlockNetSprites;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleUnaryOperator;
@@ -34,7 +33,7 @@ public class BlockNetSlider extends AbstractWidget {
     }
 
     public void setProgress(double progress) {
-        this.progress = Mth.clamp(progress, 0, 1);
+        this.progress = Math.clamp(progress, 0, 1);
     }
 
     public boolean isChanging() {
@@ -42,7 +41,7 @@ public class BlockNetSlider extends AbstractWidget {
     }
 
     private void moveTo(double wanted) {
-        double next = snap.applyAsDouble(Mth.clamp(wanted, 0, 1));
+        double next = snap.applyAsDouble(Math.clamp(wanted, 0, 1));
         if (next == progress) return;
         progress = next;
         onMove.accept(next);
@@ -84,11 +83,11 @@ public class BlockNetSlider extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         handleCursor(graphics);
         BlockNetSprites.draw(graphics, BlockNetSprites.SLIDER_TRACK, getX(), getY() + (height - TRACK_HEIGHT) / 2, width, TRACK_HEIGHT);
         int knobX = getX() + (int) Math.round(progress * (width - KNOB_WIDTH));
-        BlockNetSprites.draw(graphics, BlockNetSprites.SLIDER_KNOB.get(active, changing || isHoveredOrFocused()), knobX, getY(), KNOB_WIDTH, height);
+        BlockNetSprites.draw(graphics, BlockNetSprites.SLIDER_KNOB.get(active, changing || isHovered()||isFocused()), knobX, getY(), KNOB_WIDTH, height);
     }
 
     @Override

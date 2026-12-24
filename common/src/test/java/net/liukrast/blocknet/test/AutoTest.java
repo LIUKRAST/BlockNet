@@ -1,21 +1,20 @@
 package net.liukrast.blocknet.test;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-import net.liukrast.blocknet.api.setting.BlockNetSetting;
-import net.liukrast.blocknet.api.setting.BlockNetSettings;
-import net.liukrast.blocknet.network.BlockNetNetworking;
-import net.liukrast.blocknet.platform.ClientServices;
-import net.liukrast.blocknet.api.BlockNetScreens;
-import net.liukrast.blocknet.api.BlockNetTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
+import net.liukrast.blocknet.api.BlockNetScreens;
+import net.liukrast.blocknet.api.BlockNetTarget;
 import net.liukrast.blocknet.api.client.ScrollList;
 import net.liukrast.blocknet.api.client.row.SettingRow;
 import net.liukrast.blocknet.api.client.widget.BlockNetTextField;
 import net.liukrast.blocknet.api.client.widget.ColorPicker;
 import net.liukrast.blocknet.api.client.widget.HoldButton;
 import net.liukrast.blocknet.api.client.widget.PlayerLabel;
+import net.liukrast.blocknet.api.setting.BlockNetSetting;
+import net.liukrast.blocknet.api.setting.BlockNetSettings;
 import net.liukrast.blocknet.client.BlockNetScreen;
+import net.liukrast.blocknet.network.BlockNetNetworking;
+import net.liukrast.blocknet.platform.ClientServices;
 import net.liukrast.blocknet.registry.BlockNetItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -24,13 +23,13 @@ import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.network.chat.Component;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -43,13 +42,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.Queue;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Uses the screens of the demo and checks the result. Started with {@code -PblocknetAutoTest}.
@@ -183,10 +177,10 @@ final class AutoTest {
             check("color changed", Objects.equals(server("primary_color"), 0x3366CC), false);
             AbstractWidget field = child(row("Primary Color"), BlockNetTextField.class);
             click(field, 0.9, 0.5);
-            for (int i = 0; i < 8; i++) MC.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 8, 0));
+            for (int i = 0; i < 8; i++) MC.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 8, 0,false));
             for (char c : "#FF8800".toCharArray()) MC.gui.screen().charTyped(new CharacterEvent(c));
             shot("5_text");
-            MC.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 13, 0));
+            MC.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 13, 0,false));
         });
         step(() -> {
             check("text saved", server("primary_color"), 0xFF8800);
@@ -278,7 +272,7 @@ final class AutoTest {
             shot("8_small_window");
             MC.gui.setScreen(new WidgetScreen());
         });
-        step(() -> MC.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_SPACE, ' ', 0)));
+        step(() -> MC.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_SPACE, ' ', 0,false)));
         step(() -> {
             shot("11_widgets");
             check("hold button waits", WidgetScreen.confirmed, 0);
@@ -286,7 +280,7 @@ final class AutoTest {
         step(() -> {});
         step(() -> {
             check("hold button confirms once", WidgetScreen.confirmed, 1);
-            MC.gui.screen().keyReleased(new KeyEvent(InputConstants.KEY_SPACE, ' ', 0));
+            MC.gui.screen().keyReleased(new KeyEvent(InputConstants.KEY_SPACE, ' ', 0,false));
             check("player label shows the name", ((WidgetScreen) MC.gui.screen()).player.getMessage().getString(), MC.player.getGameProfile().name());
         });
     }

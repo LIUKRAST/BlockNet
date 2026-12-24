@@ -31,7 +31,7 @@ public class BlockNetButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         int color = !active ? BlockNetTheme.current().textDisabled() : selected ? BlockNetTheme.current().textSelected() : BlockNetTheme.current().text();
         BlockNetSprites.drawWithContent(graphics, sprite(), getX(), getY(), width, height,
                 () -> BlockNetText.scrolling(graphics, message, getX() + 4, getY(), getRight() - 4, getBottom(), color));
@@ -43,7 +43,7 @@ public class BlockNetButton extends AbstractButton {
      * @return the sprite name
      */
     public String sprite() {
-        return (selected ? BlockNetSprites.BUTTON_SELECTED : BlockNetSprites.BUTTON).get(active, isHoveredOrFocused());
+        return (selected ? BlockNetSprites.BUTTON_SELECTED : BlockNetSprites.BUTTON).get(active, isHovered()||isFocused());
     }
 
     @Override

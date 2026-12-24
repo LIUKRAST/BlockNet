@@ -53,10 +53,10 @@ public class ColorSwatch extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         graphics.fill(getX(), getY(), getRight(), getBottom(), 0xFF000000 | color.getAsInt());
         var states = selected ? selectedSprites : sprites;
-        BlockNetSprites.draw(graphics, states.get(active, isHoveredOrFocused()), getX(), getY(), width, height);
+        BlockNetSprites.draw(graphics, states.get(active, isHovered()||isFocused()), getX(), getY(), width, height);
     }
 
     @Override

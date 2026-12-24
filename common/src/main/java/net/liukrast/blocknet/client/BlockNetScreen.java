@@ -1,42 +1,30 @@
 package net.liukrast.blocknet.client;
 
+import net.liukrast.blocknet.BlockNetConstants;
 import net.liukrast.blocknet.api.BlockNetConfigurable;
 import net.liukrast.blocknet.api.BlockNetTarget;
-import net.liukrast.blocknet.BlockNetConstants;
-import net.liukrast.blocknet.api.client.BlockNetIcon;
-import net.liukrast.blocknet.api.client.BlockNetIcons;
-import net.liukrast.blocknet.api.client.BlockNetLayout;
-import net.liukrast.blocknet.api.client.BlockNetTheme;
-import net.liukrast.blocknet.api.client.ScrollList;
+import net.liukrast.blocknet.api.client.*;
 import net.liukrast.blocknet.api.client.menu.BlockNetMenu;
 import net.liukrast.blocknet.api.client.menu.MenuContext;
 import net.liukrast.blocknet.api.client.menu.MenuFooter;
 import net.liukrast.blocknet.api.client.row.SettingRow;
 import net.liukrast.blocknet.api.client.widget.BlockNetIconButton;
+import net.liukrast.blocknet.api.setting.BlockNetSetting;
 import net.liukrast.blocknet.api.setting.SettingCategory;
 import net.liukrast.blocknet.platform.Services;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
-import net.liukrast.blocknet.api.setting.BlockNetSetting;
-import java.util.Collection;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 public class BlockNetScreen extends Screen {
     private static final int SCREEN_MARGIN = 10;
@@ -304,20 +292,20 @@ public class BlockNetScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         BlockNetThemes.with(theme, () -> {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-            if (menu != null) menu.renderForeground(graphics, context, mouseX, mouseY, partialTick);
+            super.extractRenderState(graphics);
+            if (menu != null) menu.renderForeground(graphics, context);
         });
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        BlockNetThemes.with(theme, () -> drawBackground(graphics, mouseX, mouseY, partialTick));
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        BlockNetThemes.with(theme, () -> drawBackground(graphics));
         minecraft.gui.hud.extractDeferredSubtitles();
     }
 
-    private void drawBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    private void drawBackground(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, width, height, theme.backdrop());
         BlockNetSprites.draw(graphics, BlockNetSprites.PANEL, panel.left(), panel.top(), panel.width(), panel.height());
         drawOptional(graphics, "panel_header", header);
@@ -333,7 +321,7 @@ public class BlockNetScreen extends Screen {
         }
         drawBlock(graphics);
         if (menu == null || menu.showTitle()) drawTitle(graphics);
-        if (menu != null) menu.renderBackground(graphics, context, mouseX, mouseY, partialTick);
+        if (menu != null) menu.renderBackground(graphics, context);
     }
 
     /**
@@ -379,8 +367,8 @@ public class BlockNetScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            BlockNetThemes.withFolder("footer", () -> super.extractContents(graphics, mouseX, mouseY, partialTick));
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            BlockNetThemes.withFolder("footer", () -> super.extractContents(graphics));
         }
     }
 

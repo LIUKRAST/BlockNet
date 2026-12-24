@@ -58,7 +58,7 @@ public abstract class NumberSetting<N extends Number> extends BlockNetSetting<N>
      * @return the closest valid value
      */
     public final N snap(double value) {
-        return fromDouble(Mth.clamp(min + Math.round((value - min) / step) * step, min, max));
+        return fromDouble(Math.clamp(min + Math.round((value - min) / step) * step, min, max));
     }
 
     @Override

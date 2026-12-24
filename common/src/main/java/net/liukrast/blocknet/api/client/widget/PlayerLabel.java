@@ -1,19 +1,19 @@
 package net.liukrast.blocknet.api.client.widget;
 
+import com.mojang.authlib.GameProfile;
 import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.liukrast.blocknet.client.BlockNetText;
-import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -54,7 +54,7 @@ public class PlayerLabel extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         PlayerFaceExtractor.extractRenderState(graphics, skin.get(), getX(), getY() + (height - FACE) / 2, FACE);
         var font = Minecraft.getInstance().font;
         int from = getX() + FACE + 4;

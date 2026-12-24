@@ -20,8 +20,8 @@ class ErrorRow<T> extends SettingRow<T> {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         graphics.text(Minecraft.getInstance().font, error, getX() + 4, getY() + 6, 0xFFFF5555);
     }
 }

@@ -6,11 +6,11 @@ import net.liukrast.blocknet.api.client.BlockNetTheme;
 import net.liukrast.blocknet.api.client.SettingContext;
 import net.liukrast.blocknet.api.client.widget.BlockNetIconButton;
 import net.liukrast.blocknet.client.BlockNetSprites;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
@@ -98,7 +98,8 @@ public class IconChoiceRow<T> extends SettingRow<T> {
         startX = (width - group) / 2;
         iconsY = PADDING + TITLE_HEIGHT + PADDING;
 
-        previous.visible = next.visible = arrows;
+        previous.setVisible(arrows);
+        next.setVisible(arrows);
         previous.setRectangle(ARROW_WIDTH, buttonSize, getX() + startX - GAP - ARROW_WIDTH, getY() + iconsY);
         next.setRectangle(ARROW_WIDTH, buttonSize, getX() + startX + group + GAP, getY() + iconsY);
         int index = values.indexOf(context.value());
@@ -111,21 +112,21 @@ public class IconChoiceRow<T> extends SettingRow<T> {
         for (int i = 0; i < buttons.size(); i++) {
             BlockNetIconButton button = buttons.get(i);
             int slot = i - this.offset;
-            button.visible = slot >= 0 && slot < shownCount;
+            button.setVisible(slot >= 0 && slot < shownCount);
             button.setPosition(getX() + startX + slot * (buttonSize + GAP), getY() + iconsY);
         }
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         var font = Minecraft.getInstance().font;
         int titleWidth = font.width(title);
         int titleX = getX() + (width - titleWidth) / 2, titleY = getY() + PADDING;
         graphics.text(font, title, titleX, titleY,
                 context.editable() ? BlockNetTheme.current().text() : BlockNetTheme.current().textDisabled());
-        boolean overTitle = mouseX >= titleX && mouseX < titleX + titleWidth && mouseY >= titleY && mouseY < titleY + TITLE_HEIGHT;
-        if (overTitle && titleTooltip != null) graphics.setTooltipForNextFrame(font.split(titleTooltip, 200), mouseX, mouseY);
+        boolean overTitle = graphics.mouseX() >= titleX && graphics.mouseX() < titleX + titleWidth && graphics.mouseY() >= titleY && graphics.mouseY() < titleY + TITLE_HEIGHT;
+        if (overTitle && titleTooltip != null) graphics.setTooltipForNextFrame(font.split(titleTooltip, 200), graphics.mouseX(), graphics.mouseY());
     }
 
     private class ArrowButton extends AbstractButton {
@@ -149,9 +150,9 @@ public class IconChoiceRow<T> extends SettingRow<T> {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             boolean enabled = active && canMove();
-            String button = BlockNetSprites.BUTTON.get(enabled, enabled && isHoveredOrFocused());
+            String button = BlockNetSprites.BUTTON.get(enabled, enabled && (isHovered()||isFocused()));
             BlockNetSprites.draw(graphics, button, getX(), getY(), width, height);
             BlockNetSprites.withContentOffset(graphics, button, () ->
                     BlockNetSprites.draw(graphics, BlockNetTheme.current().sprite(sprite), getX() + (width - ARROW) / 2, getY() + (height - ARROW) / 2,

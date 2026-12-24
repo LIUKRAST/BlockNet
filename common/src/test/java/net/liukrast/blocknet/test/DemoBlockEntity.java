@@ -3,7 +3,7 @@ package net.liukrast.blocknet.test;
 import net.liukrast.blocknet.api.BlockNetConfigurable;
 import net.liukrast.blocknet.api.setting.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -198,7 +198,7 @@ public class DemoBlockEntity extends BlockEntity implements BlockNetConfigurable
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("PrimaryColor", color.get());
         return tag;

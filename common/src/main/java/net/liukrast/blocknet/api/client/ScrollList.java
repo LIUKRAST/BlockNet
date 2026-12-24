@@ -1,25 +1,21 @@
 package net.liukrast.blocknet.api.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.liukrast.blocknet.client.BlockNetSprites;
 import net.liukrast.blocknet.client.BlockNetThemes;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * A scrolling list whose elements can have different heights and change them at any time.
@@ -157,7 +153,7 @@ public class ScrollList extends AbstractContainerWidget {
      * @param position the distance from the top
      */
     public void scrollTo(double position) {
-        scrollTarget = Mth.clamp(position, 0, maxScroll());
+        scrollTarget = Math.clamp(position, 0, maxScroll());
     }
 
     private void update(double seconds) {
@@ -186,8 +182,8 @@ public class ScrollList extends AbstractContainerWidget {
         contentHeight = Math.max(0, (int) total - gap);
 
         if (reveal != null) revealStep();
-        scrollTarget = Mth.clamp(scrollTarget, 0, maxScroll());
-        scroll = Mth.clamp(approach(scroll, scrollTarget, seconds * SCROLL_SPEED), 0, maxScroll());
+        scrollTarget = Math.clamp(scrollTarget, 0, maxScroll());
+        scroll = Math.clamp(approach(scroll, scrollTarget, seconds * SCROLL_SPEED), 0, maxScroll());
 
         int y = getY() - (int) Math.round(scroll);
         for (Entry entry : entries) {
@@ -234,7 +230,7 @@ public class ScrollList extends AbstractContainerWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         long now = Util.getNanos();
         update(lastFrame == 0 ? 0 : Math.min(0.1, (now - lastFrame) / 1e9));
         lastFrame = now;
@@ -248,7 +244,7 @@ public class ScrollList extends AbstractContainerWidget {
             boolean clip = entry.shownHeight() < entry.height;
             if (clip) graphics.enableScissor(getX(), top, getX() + getEntryWidth(), bottom);
             String folder = entry.widget instanceof ResizableEntry resizable ? resizable.spriteFolder() : null;
-            BlockNetThemes.withFolder(folder, () -> entry.widget.extractRenderState(graphics, mouseX, mouseY, partialTick));
+            BlockNetThemes.withFolder(folder, () -> entry.widget.extractRenderState(graphics));
             if (clip) graphics.disableScissor();
         }
         graphics.disableScissor();
@@ -264,7 +260,7 @@ public class ScrollList extends AbstractContainerWidget {
     }
 
     private int thumbHeight() {
-        return Mth.clamp(height * height / Math.max(1, contentHeight), Math.min(MIN_THUMB, height), height);
+        return Math.clamp(height * height / Math.max(1, contentHeight), Math.min(MIN_THUMB, height), height);
     }
 
     private int thumbY() {

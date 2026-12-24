@@ -1,11 +1,11 @@
 package net.liukrast.blocknet.api.client.widget;
 
 import net.liukrast.blocknet.client.BlockNetSprites;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.function.Consumer;
@@ -65,7 +65,7 @@ public class BlockNetTextField extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         String sprite = BlockNetSprites.FIELD.get(active, isFocused());
         BlockNetSprites.draw(graphics, sprite, getX(), getY(), width, height);
         if (active != editable) {
@@ -76,7 +76,7 @@ public class BlockNetTextField extends EditBox {
         BlockNetSprites.withContentOffset(graphics, sprite, () -> {
             graphics.pose().pushMatrix();
             graphics.pose().translate(MARGIN_X, offsetY);
-            super.extractWidgetRenderState(graphics, mouseX - MARGIN_X, mouseY - offsetY, partialTick);
+            super.extractWidgetRenderState(graphics);
             graphics.pose().popMatrix();
         });
     }

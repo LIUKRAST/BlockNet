@@ -8,8 +8,8 @@ import net.liukrast.blocknet.api.client.menu.MenuContext;
 import net.liukrast.blocknet.api.client.menu.MenuFooter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -55,10 +55,10 @@ public final class DemoClient {
         }
 
         @Override
-        public void renderForeground(GuiGraphicsExtractor graphics, MenuContext context, int mouseX, int mouseY, float partialTick) {
+        public void renderForeground(GuiGraphicsExtractor graphics, MenuContext context) {
             var block = context.blockEntity().getBlockState().getBlock();
             BlockNetIcon.stack(() -> new ItemStack(block)).render(graphics, new BlockNetIcon.Context(
-                    context.panel().right() - 8, context.footer().top() - 56, 64, partialTick, false, false, true));
+                    context.panel().right() - 8, context.footer().top() - 56, 64, graphics.partialTicks(), false, false, true));
         }
     }
 

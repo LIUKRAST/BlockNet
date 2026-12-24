@@ -21,6 +21,7 @@ public class BlockNetNeoForge {
         NeoForgePlatformHelper.ITEMS.register(bus);
         bus.addListener(BlockNetNeoForge::registerPayloads);
         bus.addListener(BlockNetDatagen::gatherData);
+        bus.addListener(BlockNetDatagen::gatherRegistries);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey().equals(BlockNetItems.TAB)) event.accept(BlockNetItems.WRENCH.get());
         });
